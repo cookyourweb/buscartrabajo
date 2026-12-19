@@ -14,6 +14,8 @@
 // bloquea la llamada y se lo enseña al modelo. Todo lo demas sale con 0.
 import { validarCarta, pareceCarta } from './lib/carta.mjs';
 import { validarRespuesta, pareceRespuesta } from './lib/respuesta.mjs';
+import { urlDeLaPestana, esSitioDeClases } from './lib/sitio-exento.mjs';
+import { closeSync, openSync, readSync, statSync } from 'node:fs';
 
 let entrada = '';
 for await (const trozo of process.stdin) entrada += trozo;
@@ -25,7 +27,23 @@ try {
   process.exit(0);
 }
 
-const { tool_name: herramienta = '', tool_input: datos = {} } = llamada;
+const { tool_name: herramienta = '', tool_input: datos = {}, transcript_path: transcripcion } = llamada;
+
+// Portales de clases particulares (Tusclases, Superprof, Classgap): ahí se
+// escribe a alumnos, no una candidatura. Las reglas 16 y 21 no aplican.
+if (herramienta.startsWith('mcp__claude-in-chrome__') && transcripcion) {
+  try {
+    const { size } = statSync(transcripcion);
+    const fd = openSync(transcripcion, 'r');
+    const ULTIMOS = 4 * 1024 * 1024;
+    const buffer = Buffer.alloc(Math.min(size, ULTIMOS));
+    readSync(fd, buffer, 0, buffer.length, Math.max(0, size - ULTIMOS));
+    closeSync(fd);
+    if (esSitioDeClases(urlDeLaPestana(buffer.toString('utf8'), datos.tabId))) process.exit(0);
+  } catch {
+    // Sin transcripción legible se valida como siempre.
+  }
+}
 
 let texto = null;
 if (herramienta.endsWith('form_input')) texto = datos.value;

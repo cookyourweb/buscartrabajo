@@ -9,7 +9,8 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.lib import colors
 from reportlab.platypus import (BaseDocTemplate, Frame, PageTemplate,
-                                Paragraph, Spacer, HRFlowable, KeepTogether)
+                                Paragraph, Spacer, HRFlowable, KeepTogether,
+                                CondPageBreak)
 
 SRC = sys.argv[1]
 OUT = sys.argv[2]
@@ -51,6 +52,9 @@ SECCIONES = {
     "PERFIL PROFESIONAL": "PERFIL PROFESIONAL",
     "EXPERIENCIA PROFESIONAL": "EXPERIENCIA PROFESIONAL",
     "PROYECTOS EN PRODUCCIÓN": "PROYECTOS",
+    "PROYECTOS PERSONALES": "PROYECTOS",
+    "PERSONAL PROJECTS": "PROYECTOS",
+    "PRODUCTOS Y PROYECTOS DESTACADOS": "PROYECTOS",
     "HABILIDADES TÉCNICAS": "HABILIDADES TÉCNICAS",
     "FORMACIÓN": "FORMACIÓN",
     "IDIOMAS": "IDIOMAS",
@@ -90,6 +94,8 @@ while i < n:
 
     if l in SECCIONES:
         seccion_actual = SECCIONES[l]
+        # Do not leave a section title alone at the bottom of a page.
+        story.append(CondPageBreak(28 * mm))
         story.append(Spacer(1, 3))
         story.append(Paragraph(esc(l), S["seccion"]))
         story.append(HRFlowable(width="100%", thickness=0.7, color=ACENTO,
@@ -143,8 +149,15 @@ while i < n:
         continue
 
     if seccion_actual in ("FORMACIÓN", "IDIOMAS"):
-        story.append(Paragraph(negritas(l), S["linea"]))
-        i += 1
+        # Short sections stay whole: all their lines move to the next page together.
+        bloque = []
+        j = i
+        while j < n and lineas[j].strip() not in SECCIONES:
+            if lineas[j].strip():
+                bloque.append(Paragraph(negritas(lineas[j].strip()), S["linea"]))
+            j += 1
+        story.append(KeepTogether(bloque))
+        i = j
         continue
 
     story.append(Paragraph(negritas(l), S["cuerpo"]))
@@ -162,9 +175,9 @@ def pie(canv, doc):
 doc = BaseDocTemplate(OUT, pagesize=A4,
                       leftMargin=16 * mm, rightMargin=16 * mm,
                       topMargin=14 * mm, bottomMargin=15 * mm,
-                      title="CV Verónica Serna Pérez - Senior Frontend Developer",
+                      title="CV Verónica Serna Pérez - " + lineas[1].split("|")[0].strip(),
                       author="Verónica Serna Pérez",
-                      subject="Senior Frontend Developer | Desarrollo AI-First")
+                      subject=lineas[1].strip())
 frame = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id="cuerpo")
 doc.addPageTemplates([PageTemplate(id="cv", frames=[frame], onPage=pie)])
 doc.build(story)
