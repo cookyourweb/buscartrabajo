@@ -149,8 +149,15 @@ while i < n:
         continue
 
     if seccion_actual in ("FORMACIÓN", "IDIOMAS"):
-        story.append(Paragraph(negritas(l), S["linea"]))
-        i += 1
+        # Short sections stay whole: all their lines move to the next page together.
+        bloque = []
+        j = i
+        while j < n and lineas[j].strip() not in SECCIONES:
+            if lineas[j].strip():
+                bloque.append(Paragraph(negritas(lineas[j].strip()), S["linea"]))
+            j += 1
+        story.append(KeepTogether(bloque))
+        i = j
         continue
 
     story.append(Paragraph(negritas(l), S["cuerpo"]))
