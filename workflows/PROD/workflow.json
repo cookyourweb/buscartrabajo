@@ -1487,7 +1487,8 @@
           "id": "R0C6ZOcs9pOAOGnC",
           "name": "Notion account 5"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -1601,7 +1602,8 @@
           "id": "R0C6ZOcs9pOAOGnC",
           "name": "Notion account 5"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -1728,7 +1730,8 @@
           "id": "R0C6ZOcs9pOAOGnC",
           "name": "Notion account 5"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -1779,6 +1782,57 @@
       ],
       "id": "066b43f8-e7cf-56df-849d-452d3621d3c4",
       "name": "Code - Solo si Continuar Descartar"
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-pagina-error-botones.js"
+      },
+      "id": "d04ab840-9263-461e-bdbb-46fa4137443b",
+      "name": "Code - Pagina Error Botones",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5824,
+        3908
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseCode": 502,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "ef8f90f4-cbb6-4a8f-b5b7-f0303f7c425f",
+      "name": "Respond to Webhook Error Botones",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        6048,
+        3908
+      ]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ $json.resumen }}"
+      },
+      "id": "a8926871-d8cd-4a24-89b4-1a2453523103",
+      "name": "Stop - Error Botones",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        6272,
+        3908
+      ]
     }
   ],
   "pinData": {},
@@ -2411,6 +2465,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Code - Pagina Error Botones",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -2499,6 +2560,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Code - Pagina Error Botones",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -2507,6 +2575,35 @@
         [
           {
             "node": "Code - Decidir Aprobacion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code - Pagina Error Botones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Pagina Error Botones": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook Error Botones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook Error Botones": {
+      "main": [
+        [
+          {
+            "node": "Stop - Error Botones",
             "type": "main",
             "index": 0
           }
