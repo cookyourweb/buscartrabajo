@@ -5,6 +5,7 @@
 // El error crudo NUNCA se copia en la pagina (puede traer rutas o datos internos): solo el codigo HTTP.
 // Despues de responder, "Stop - Error Botones" vuelve a fallar la ejecucion para que llegue el correo de error.
 const ACCIONES = [
+  ['Code - Extraer ID Mandar (GET)', 'mandar', 'preparar el envío a la empresa'],
   ['Code - Extraer ID Mandar', 'mandar', 'enviar el CV a la empresa'],
   ['Code - Extraer ID Descartar', 'descartar', 'descartar la oferta'],
   ['Code - Extraer ID', 'aprobar', 'aprobar la oferta'],

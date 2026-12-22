@@ -27,6 +27,8 @@ test('reconoce qué botón falló por el nodo Extraer ID que se ejecutó', () =>
   assert.equal(ejecutar(err401, 'Code - Extraer ID').accion, 'aprobar');
   assert.equal(ejecutar(err401, 'Code - Extraer ID Descartar').accion, 'descartar');
   assert.equal(ejecutar(err401, 'Code - Extraer ID Mandar').accion, 'mandar');
+  // GET de Mandar (pagina que muestra a quien se envia): oferta borrada => pagina de error, no en blanco.
+  assert.match(ejecutar(err404, 'Code - Extraer ID Mandar (GET)').html, /No se pudo preparar el envío a la empresa/);
   assert.match(ejecutar(err401, 'Code - Extraer ID Descartar').html, /No se pudo descartar la oferta/);
 });
 
@@ -67,7 +69,7 @@ test('nunca copia el error crudo en la página', () => {
 });
 
 // --- cableado en el workflow ---
-const LECTORES = ['Notion - Leer Estado', 'Notion - Leer Estado Descartar', 'Notion - Leer Oferta Mandar'];
+const LECTORES = ['Notion - Leer Estado', 'Notion - Leer Estado Descartar', 'Notion - Leer Oferta Mandar', 'Notion - Leer Oferta Mandar (GET)'];
 const salidas = (n, i) => (wf.connections[n]?.main?.[i] || []).map((e) => e.node);
 function alcanzables(desde) {
   const vistos = new Set();
