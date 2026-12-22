@@ -65,7 +65,8 @@ for (const f of workflows) {
     const abajo = [...alcanzables(wf, 'Webhook Mandar Empresa')].map(nodo);
     assert.ok(abajo.some((n) => TIPO(n) === 'respondToWebhook'), 'el GET no responde');
     for (const n of abajo) {
-      assert.ok(['code', 'respondToWebhook', 'httpRequest'].includes(TIPO(n)), `${n.name}: ${n.type}`);
+      // stopAndError no escribe: solo falla la ejecucion para que llegue el correo de error.
+      assert.ok(['code', 'respondToWebhook', 'httpRequest', 'stopAndError'].includes(TIPO(n)), `${n.name}: ${n.type}`);
       if (TIPO(n) === 'httpRequest') {
         assert.ok(!n.parameters.method || n.parameters.method === 'GET', `${n.name} no es GET`);
         assert.ok(!n.parameters.sendBody, `${n.name} manda body`);

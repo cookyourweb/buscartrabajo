@@ -1423,7 +1423,8 @@
           "id": "R0C6ZOcs9pOAOGnC",
           "name": "Notion account 5"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -2555,6 +2556,13 @@
         [
           {
             "node": "Code - Pagina Confirmar Mandar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code - Pagina Error Botones",
             "type": "main",
             "index": 0
           }
