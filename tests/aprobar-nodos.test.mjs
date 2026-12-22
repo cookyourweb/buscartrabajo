@@ -51,8 +51,21 @@ test('Aprobado, estados posteriores, Descartado, desconocido o sin estado: stop'
   for (const e of ['Aprobado', 'En proceso', 'Enviado', 'Enviado a empresa', 'Entrevista', 'Oferta recibida', 'Rechazado', 'Descartado', 'Inventado', undefined]) {
     const r = ejecutar('code-decidir-aprobacion.js', { entrada: pagina(e) })[0].json;
     assert.equal(r.decision, 'stop', String(e));
-    if (e === undefined) assert.match(r.html, /Estado no reconocido; no se ha hecho nada/);
-    else assert.match(r.html, /ya estaba aprobada\/procesada/);
+  }
+});
+
+test('solo los estados de una oferta ya aprobada dicen "ya estaba aprobada"', () => {
+  for (const e of ['Aprobado', 'En proceso', 'Enviado', 'Enviado a empresa', 'Entrevista', 'Oferta recibida', 'Rechazado']) {
+    assert.match(ejecutar('code-decidir-aprobacion.js', { entrada: pagina(e) })[0].json.html, /ya estaba aprobada\/procesada/, e);
+  }
+});
+
+test('Descartado o un estado que no conocemos (p. ej. Caducada, de panel-puente): mensaje neutro', () => {
+  for (const e of ['Descartado', 'Caducada', 'Inventado']) {
+    const r = ejecutar('code-decidir-aprobacion.js', { entrada: pagina(e) })[0].json;
+    assert.equal(r.decision, 'stop', e);
+    assert.doesNotMatch(r.html, /ya estaba aprobada/, e);
+    assert.match(r.html, new RegExp('Esta oferta está en estado «' + e + '»; no se ha hecho nada'), e);
   }
 });
 
