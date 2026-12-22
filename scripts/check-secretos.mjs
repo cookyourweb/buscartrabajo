@@ -57,7 +57,8 @@ if (secretosPresentes) {
     }
   }
 } else {
-  console.log(`${AMBAR}aviso: no hay ${FICHERO_SECRETOS}, solo se comprueba la forma${FIN}`);
+  // stderr, not stdout: with --json, stdout must be pure JSON (the CI has no secrets file).
+  console.error(`${AMBAR}aviso: no hay ${FICHERO_SECRETOS}, solo se comprueba la forma${FIN}`);
 }
 
 // ── 3. Rutas literales ───────────────────────────────────────────────────
