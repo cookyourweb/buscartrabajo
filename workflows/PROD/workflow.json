@@ -186,13 +186,22 @@
     {
       "parameters": {
         "respondWith": "text",
-        "responseBody": "✅ Oferta aprobada - Generando carta y CV...",
-        "options": {}
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        5376,
+        5600,
         2368
       ],
       "id": "b2c5b539-1844-4ddb-bbff-1d983e958892",
@@ -201,14 +210,23 @@
     {
       "parameters": {
         "respondWith": "text",
-        "responseBody": "✅ Candidatura enviada a empresa correctamente",
-        "options": {}
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        6496,
-        3648
+        6048,
+        3424
       ],
       "id": "f09932d3-6e89-4aaf-a641-fe8dc14d9ff4",
       "name": "Respond to Webhook Mandar Empresa"
@@ -216,8 +234,17 @@
     {
       "parameters": {
         "respondWith": "text",
-        "responseBody": "✅ Oferta descartada correctamente",
-        "options": {}
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
@@ -252,7 +279,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        6272,
+        7168,
         3648
       ],
       "id": "cc8c2230-297f-484c-a74d-f08cea4e8345",
@@ -567,8 +594,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5600,
-        2368
+        5376,
+        2592
       ],
       "id": "44f819c1-9e95-460a-a3cd-933b562efade",
       "name": "Code - Extraer ID"
@@ -596,7 +623,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        6048,
+        6944,
         3648
       ],
       "id": "6188e890-e192-46a0-8efb-57097c1000a5",
@@ -621,7 +648,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        5824,
+        6720,
         3648
       ],
       "id": "68a6916d-d259-4ec9-9261-36d72b0e9be3",
@@ -663,7 +690,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        5600,
+        6496,
         3648
       ],
       "id": "2a128832-be2b-44fc-85f0-b365717cc841",
@@ -694,7 +721,7 @@
     {
       "parameters": {
         "method": "PATCH",
-        "url": "=https://api.notion.com/v1/pages/{{ $json.query.id }}",
+        "url": "=https://api.notion.com/v1/pages/{{ $json.id }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "notionApi",
         "sendHeaders": true,
@@ -718,8 +745,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        5376,
-        3424
+        6496,
+        3648
       ],
       "id": "a432bb9d-4aee-4cc3-9da9-a9b692f34475",
       "name": "Notion - Marcar Descartado",
@@ -743,7 +770,7 @@
       "typeVersion": 2.1,
       "position": [
         5152,
-        3648
+        3424
       ],
       "id": "c86e0446-2726-413b-842c-6ae4fdb2c77a",
       "name": "Webhook Mandar Empresa",
@@ -1350,6 +1377,408 @@
         6160,
         2848
       ]
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-extraer-id-mandar-get.js"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5376,
+        3424
+      ],
+      "id": "3f0c0a52-6a11-4c0e-9d3a-0b6f4a1d7e01",
+      "name": "Code - Extraer ID Mandar (GET)"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.notion.com/v1/pages/{{ $json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2022-06-28"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5600,
+        3424
+      ],
+      "id": "3f0c0a52-6a11-4c0e-9d3a-0b6f4a1d7e02",
+      "name": "Notion - Leer Oferta Mandar (GET)",
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 4000,
+      "credentials": {
+        "notionApi": {
+          "id": "ip1cxJYN655BWVcw",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-pagina-confirmar-mandar.js"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5824,
+        3424
+      ],
+      "id": "3f0c0a52-6a11-4c0e-9d3a-0b6f4a1d7e03",
+      "name": "Code - Pagina Confirmar Mandar"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "@@SECRET:Webhook Mandar Empresa",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        5152,
+        3648
+      ],
+      "id": "3f0c0a52-6a11-4c0e-9d3a-0b6f4a1d7e04",
+      "name": "Webhook Mandar Empresa (POST)",
+      "webhookId": "webhook-mandar-empresa-id-post"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.notion.com/v1/pages/{{ $json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2022-06-28"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5600,
+        3648
+      ],
+      "id": "3f0c0a52-6a11-4c0e-9d3a-0b6f4a1d7e05",
+      "name": "Notion - Leer Oferta Mandar",
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 4000,
+      "credentials": {
+        "notionApi": {
+          "id": "ip1cxJYN655BWVcw",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-decidir-envio-mandar.js"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5824,
+        3648
+      ],
+      "id": "3f0c0a52-6a11-4c0e-9d3a-0b6f4a1d7e06",
+      "name": "Code - Decidir Envio Mandar"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        6048,
+        3648
+      ],
+      "id": "3f0c0a52-6a11-4c0e-9d3a-0b6f4a1d7e07",
+      "name": "Respond to Webhook Mandar Empresa (POST)"
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-solo-si-continuar-mandar.js"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6272,
+        3648
+      ],
+      "id": "3f0c0a52-6a11-4c0e-9d3a-0b6f4a1d7e08",
+      "name": "Code - Solo si Continuar Mandar"
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-pagina-confirmar-aprobar.js"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5376,
+        2368
+      ],
+      "id": "e5e9644e-011e-48dd-88ab-406f5b24f798",
+      "name": "Code - Pagina Confirmar Aprobar"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "@@SECRET:Webhook Aprobar",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        5152,
+        2592
+      ],
+      "id": "d4e00806-4ca6-4111-8901-27c12cabf1fc",
+      "name": "Webhook Aprobar (POST)",
+      "webhookId": "aprobar-id-post"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.notion.com/v1/pages/{{ $json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2022-06-28"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5600,
+        2592
+      ],
+      "id": "ddf9ad3d-b22b-4cca-857e-2cb5c045f517",
+      "name": "Notion - Leer Estado",
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 4000,
+      "credentials": {
+        "notionApi": {
+          "id": "ip1cxJYN655BWVcw",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-decidir-aprobacion.js"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5824,
+        2592
+      ],
+      "id": "bcbe75f1-5181-4e70-b8a5-1a6535a4ec66",
+      "name": "Code - Decidir Aprobacion"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        6048,
+        2592
+      ],
+      "id": "b42221fa-d0c7-4f54-8f68-4c4fa0f86a6b",
+      "name": "Respond to Webhook Aprobar (POST)"
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-solo-si-continuar.js"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6272,
+        2592
+      ],
+      "id": "e2a4ac41-84cd-45d7-9a7c-3bec6df52402",
+      "name": "Code - Solo si Continuar"
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-pagina-confirmar-descartar.js"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5376,
+        3424
+      ],
+      "id": "6d4d0ec0-adeb-56c9-965a-8f64f70f1f08",
+      "name": "Code - Pagina Confirmar Descartar"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "@@SECRET:Webhook Descartar",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        5152,
+        3648
+      ],
+      "id": "98af88b4-b50a-5a79-8a24-5dfba6ed370a",
+      "name": "Webhook Descartar (POST)",
+      "webhookId": "webhook-descartar-id-post"
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-extraer-id.js"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5376,
+        3648
+      ],
+      "id": "73a8a9f4-b6bb-5202-9438-1bf8f6725484",
+      "name": "Code - Extraer ID Descartar"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.notion.com/v1/pages/{{ $json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2022-06-28"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5600,
+        3648
+      ],
+      "id": "4d7c4e9c-b0b0-5721-b7db-26908d6ea3f2",
+      "name": "Notion - Leer Estado Descartar",
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 4000,
+      "credentials": {
+        "notionApi": {
+          "id": "ip1cxJYN655BWVcw",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-decidir-descarte.js"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5824,
+        3648
+      ],
+      "id": "920b23cc-2b24-583d-bf97-9359cbf7e1d2",
+      "name": "Code - Decidir Descarte"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        6048,
+        3648
+      ],
+      "id": "f7c6f1ec-9e95-50ca-89a3-4d020005512a",
+      "name": "Respond to Webhook Descartar (POST)"
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-solo-si-continuar.js"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6272,
+        3648
+      ],
+      "id": "066b43f8-e7cf-56df-849d-452d3621d3c4",
+      "name": "Code - Solo si Continuar Descartar"
     }
   ],
   "pinData": {},
@@ -1449,28 +1878,6 @@
         ]
       ]
     },
-    "Respond to Webhook Aprobar": {
-      "main": [
-        [
-          {
-            "node": "Code - Extraer ID",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Brevo - Email Confirmación": {
-      "main": [
-        [
-          {
-            "node": "Respond to Webhook Mandar Empresa",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Code - Preparar Email Carta+CV": {
       "main": [
         [
@@ -1546,7 +1953,7 @@
       "main": [
         [
           {
-            "node": "Notion - Marcar Aprobado",
+            "node": "Notion - Leer Estado",
             "type": "main",
             "index": 0
           }
@@ -1557,7 +1964,7 @@
       "main": [
         [
           {
-            "node": "Respond to Webhook Aprobar",
+            "node": "Code - Pagina Confirmar Aprobar",
             "type": "main",
             "index": 0
           }
@@ -1601,18 +2008,7 @@
       "main": [
         [
           {
-            "node": "Notion - Marcar Enviado a empresa",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Notion - Marcar Descartado": {
-      "main": [
-        [
-          {
-            "node": "Respond to Webhook Descartar",
+            "node": "Notion - Leer Oferta Mandar",
             "type": "main",
             "index": 0
           }
@@ -1623,7 +2019,7 @@
       "main": [
         [
           {
-            "node": "Code - Extraer ID Mandar",
+            "node": "Code - Extraer ID Mandar (GET)",
             "type": "main",
             "index": 0
           }
@@ -1634,7 +2030,7 @@
       "main": [
         [
           {
-            "node": "Notion - Marcar Descartado",
+            "node": "Code - Pagina Confirmar Descartar",
             "type": "main",
             "index": 0
           }
@@ -1880,6 +2276,237 @@
         [
           {
             "node": "Loop Over Users",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Decidir Envio Mandar": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook Mandar Empresa (POST)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook Aprobar (POST)": {
+      "main": [
+        [
+          {
+            "node": "Code - Solo si Continuar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Extraer ID Mandar (GET)": {
+      "main": [
+        [
+          {
+            "node": "Notion - Leer Oferta Mandar (GET)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Solo si Continuar Mandar": {
+      "main": [
+        [
+          {
+            "node": "Notion - Marcar Enviado a empresa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Pagina Confirmar Descartar": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook Descartar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Decidir Descarte": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook Descartar (POST)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Pagina Confirmar Aprobar": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook Aprobar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Mandar Empresa (POST)": {
+      "main": [
+        [
+          {
+            "node": "Code - Extraer ID Mandar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook Mandar Empresa (POST)": {
+      "main": [
+        [
+          {
+            "node": "Code - Solo si Continuar Mandar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Decidir Aprobacion": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook Aprobar (POST)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Solo si Continuar": {
+      "main": [
+        [
+          {
+            "node": "Notion - Marcar Aprobado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion - Leer Estado Descartar": {
+      "main": [
+        [
+          {
+            "node": "Code - Decidir Descarte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Pagina Confirmar Mandar": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook Mandar Empresa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Extraer ID Descartar": {
+      "main": [
+        [
+          {
+            "node": "Notion - Leer Estado Descartar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion - Leer Oferta Mandar (GET)": {
+      "main": [
+        [
+          {
+            "node": "Code - Pagina Confirmar Mandar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Aprobar (POST)": {
+      "main": [
+        [
+          {
+            "node": "Code - Extraer ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Descartar (POST)": {
+      "main": [
+        [
+          {
+            "node": "Code - Extraer ID Descartar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Solo si Continuar Descartar": {
+      "main": [
+        [
+          {
+            "node": "Notion - Marcar Descartado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook Descartar (POST)": {
+      "main": [
+        [
+          {
+            "node": "Code - Solo si Continuar Descartar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion - Leer Oferta Mandar": {
+      "main": [
+        [
+          {
+            "node": "Code - Decidir Envio Mandar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion - Leer Estado": {
+      "main": [
+        [
+          {
+            "node": "Code - Decidir Aprobacion",
             "type": "main",
             "index": 0
           }
