@@ -16,7 +16,7 @@ import { join } from 'node:path';
 
 const DIR = new URL('../workflows/PROD/', import.meta.url).pathname;
 // _importar.json es generado y esta en .gitignore: no es lo que se versiona.
-const workflows = readdirSync(DIR).filter((f) => f.endsWith('.json') && !f.startsWith('_'));
+const workflows = readdirSync(DIR).filter((f) => f.endsWith('.json') && !f.startsWith('_') && f !== 'secrets.local.json');
 
 const TIPO = (n) => String(n.type).replace('n8n-nodes-base.', '');
 const destinos = (wf, nombre) =>

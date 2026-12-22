@@ -1,4 +1,4 @@
-return $input.all().map((item, idx) => {
+const _porOferta = $input.all().map((item, idx) => {
   const d = item.json;
 
   const titleProp = Object.values(d.properties || {}).find(p => p.type === 'title');
@@ -7,7 +7,7 @@ return $input.all().map((item, idx) => {
   // Email del usuario: 1º del nodo que lo grabó (valor probado), 2º la página, 3º fallback
   let email = '';
   try {
-    const src = $('Code - Normalizar Modalidad').all();
+    const src = $('Code - Ofertas creadas (endpoint)').all();
     const j = (src[idx] || src[0] || {}).json || {};
     if (j.email_usuario && j.email_usuario.includes('@')) email = j.email_usuario;
   } catch (_) {}
@@ -52,5 +52,26 @@ return $input.all().map((item, idx) => {
     trackOpens: false
   });
 
-  return { json: { empresa, puesto, salario, modalidad, pageId, email, linkOferta, brevoBody } };
+  return { json: { empresa, puesto, salario, modalidad, pageId, email, linkOferta, htmlContent, brevoBody } };
 });
+
+// ── Un único email resumen por usuaria ──
+const ofertas = _porOferta.map(i => i.json);
+if (!ofertas.length) return [];
+const base = JSON.parse(ofertas[0].brevoBody);
+const n = ofertas.length;
+const empresas = [...new Set(ofertas.map(o => o.empresa))];
+const subject = n === 1
+  ? base.subject
+  : n + ' ofertas nuevas: ' + empresas.slice(0, 3).join(', ') + (empresas.length > 3 ? '…' : '');
+const htmlResumen = '<div style="font-family:Arial;max-width:640px;margin:0 auto">'
+  + '<h1 style="color:#1F5C8B;padding:20px 20px 0">' + (n === 1 ? 'Tienes 1 oferta nueva' : 'Tienes ' + n + ' ofertas nuevas') + '</h1>'
+  + ofertas.map(o => o.htmlContent).join('<hr style="border:none;border-top:1px solid #ddd;margin:0 20px">')
+  + '</div>';
+const brevoBody = JSON.stringify({ ...base, subject, htmlContent: htmlResumen });
+return [{ json: {
+  email: ofertas[0].email,
+  total: n,
+  ofertas: ofertas.map(({ htmlContent, brevoBody, ...resto }) => resto),
+  brevoBody,
+} }];

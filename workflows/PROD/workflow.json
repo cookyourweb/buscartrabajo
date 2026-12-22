@@ -3,143 +3,6 @@
   "nodes": [
     {
       "parameters": {
-        "method": "POST",
-        "url": "https://api.notion.com/v1/databases/33d11515f4b281efa776d0ea698b748f/query",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "notionApi",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Notion-Version",
-              "value": "2022-06-28"
-            },
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify(Object.assign({ page_size: 100, sorts: [{ timestamp: 'created_time', direction: 'descending' }] }, $pageCount > 0 ? { start_cursor: $response.body.next_cursor } : {})) }}",
-        "options": {
-          "pagination": {
-            "pagination": {
-              "parameters": {
-                "parameters": [
-                  {
-                    "type": "body",
-                    "name": "start_cursor",
-                    "value": "={{ $response.body.next_cursor }}"
-                  }
-                ]
-              },
-              "paginationCompleteWhen": "other",
-              "completeExpression": "={{ $response.body.has_more !== true }}",
-              "limitPagesFetched": true,
-              "maxRequests": 20
-            }
-          }
-        }
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        6048,
-        3040
-      ],
-      "id": "bb0749a1-534c-4dea-b68f-702351f3b58d",
-      "name": "Notion - Ofertas existentes",
-      "retryOnFail": true,
-      "maxTries": 4,
-      "waitBetweenTries": 4000,
-      "credentials": {
-        "notionApi": {
-          "id": "ip1cxJYN655BWVcw",
-          "name": "Notion account"
-        }
-      },
-      "onError": "continueRegularOutput"
-    },
-    {
-      "parameters": {
-        "jsCode": "@@FILE:nodes/formatear-ofertas.js"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        6944,
-        3040
-      ],
-      "id": "a05eab7f-11c0-48a8-b338-91021ce239af",
-      "name": "Formatear ofertas",
-      "onError": "continueRegularOutput"
-    },
-    {
-      "parameters": {
-        "url": "https://www.tecnoempleo.com/alertas-empleo-rss.php",
-        "options": {
-          "response": {
-            "response": {
-              "responseFormat": "text"
-            }
-          }
-        }
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        6720,
-        3040
-      ],
-      "id": "d94bfdaf-dd05-4dd7-8a21-1e1e832628b5",
-      "name": "Buscar en Tecnoempleo",
-      "executeOnce": true,
-      "onError": "continueRegularOutput"
-    },
-    {
-      "parameters": {
-        "url": "=https://api.adzuna.com/v1/api/jobs/es/search/1?app_id=524625d0&results_per_page=50&what={{ encodeURIComponent(($('Loop Over Users').item.json.rol || 'AI Engineer').split('·')[0].trim()) }}&salary_min={{ $('Loop Over Users').item.json.salario || 0 }}&sort_by=salary&max_days_old=30&content-type=application/json",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpQueryAuth",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        6496,
-        3040
-      ],
-      "id": "4878041e-f06e-4303-9115-a37f96d13ff8",
-      "name": "Buscar en Adzuna",
-      "executeOnce": true,
-      "credentials": {
-        "httpQueryAuth": {
-          "id": "WhkI7ZJT2QCQ58OO",
-          "name": "Adzuna app_key"
-        }
-      },
-      "onError": "continueRegularOutput"
-    },
-    {
-      "parameters": {
-        "url": "https://remotive.com/api/remote-jobs?category=software-dev",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        6272,
-        3040
-      ],
-      "id": "bdd353b9-41dc-478e-9054-3e64764f9a07",
-      "name": "Buscar en Remotive",
-      "executeOnce": true,
-      "onError": "continueRegularOutput"
-    },
-    {
-      "parameters": {
         "options": {}
       },
       "type": "n8n-nodes-base.splitInBatches",
@@ -199,20 +62,6 @@
       ],
       "id": "62df919c-588e-46cc-8fe2-7afa56094dac",
       "name": "Code - Preparar Email Error1"
-    },
-    {
-      "parameters": {
-        "amount": 2
-      },
-      "type": "n8n-nodes-base.wait",
-      "typeVersion": 1.1,
-      "position": [
-        7168,
-        3040
-      ],
-      "id": "2af139fd-43fa-4e24-84cc-e09f639843e0",
-      "name": "Wait - Rate Limit Groq",
-      "webhookId": "67526489-e050-4c23-81de-88680d3415f0"
     },
     {
       "parameters": {
@@ -1124,59 +973,6 @@
     },
     {
       "parameters": {
-        "jsCode": "@@FILE:nodes/code-normalizar-modalidad.js"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        7616,
-        3040
-      ],
-      "id": "571277c6-2dee-4035-9d8b-51cde236661f",
-      "name": "Code - Normalizar Modalidad"
-    },
-    {
-      "parameters": {
-        "method": "POST",
-        "url": "https://api.groq.com/openai/v1/chat/completions",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "@@FILE:nodes/groq-generar-ofertas.body.txt",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        7392,
-        3040
-      ],
-      "id": "33920adb-157b-4cff-8557-e2757098ae46",
-      "name": "Groq - Generar Ofertas",
-      "retryOnFail": true,
-      "executeOnce": false,
-      "maxTries": 4,
-      "waitBetweenTries": 5000,
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "NDntqAlYPkuWbKRh",
-          "name": "Header Auth account"
-        }
-      },
-      "continueOnFail": true
-    },
-    {
-      "parameters": {
         "rule": {
           "interval": [
             {
@@ -1441,6 +1237,146 @@
         2592
       ],
       "webhookId": "cf8feea4-81e3-41a4-ba40-e474a7abedec"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://cv-server-ggd8.onrender.com/buscar-para-usuaria",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ usuario_id: $json.user_id || $json.id, email: $json.email || $json.email_usuario, top_n: 5 }) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "34893298-2740-41eb-8f81-b2fb4b003820",
+      "name": "CV Server - Buscar para usuaria",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6272,
+        3040
+      ],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 15000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "f4OvDtVAyru10LAJ",
+          "name": "cv-server clave de maquina"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-ofertas-creadas-endpoint.js"
+      },
+      "id": "d116e044-5ff5-4a68-8647-07b2774fea54",
+      "name": "Code - Ofertas creadas (endpoint)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6496,
+        3040
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "31e26cce-50db-4ed7-be5e-95a67d51e219",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8ce3c6db-972c-48c2-8cc0-62f773410656",
+      "name": "IF - Hay ofertas nuevas",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        6720,
+        3040
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-registrar-fallo-busqueda.js"
+      },
+      "id": "bb0156d7-5936-48fd-9134-4c3d5f75e29e",
+      "name": "Code - Registrar fallo búsqueda",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6496,
+        3248
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://cv-server-ggd8.onrender.com/health",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "43ab5074-9d2a-4dda-bc11-c26f8f427ecd",
+      "name": "Despertar CV Server (buscar)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5712,
+        2848
+      ],
+      "executeOnce": true,
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "id": "4e28c8a6-9ce8-4ae2-a71d-4b3e02b7ea7e",
+      "name": "Esperar arranque (buscar)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        5936,
+        2848
+      ],
+      "webhookId": "992f26bc-7985-4c3a-984b-45da4bce535f"
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-recuperar-usuarias.js"
+      },
+      "id": "f41d8387-8367-434d-94d3-77bc41db2c7a",
+      "name": "Code - Recuperar usuarias",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6160,
+        2848
+      ]
     },
     {
       "parameters": {
@@ -1847,61 +1783,6 @@
   ],
   "pinData": {},
   "connections": {
-    "Notion - Ofertas existentes": {
-      "main": [
-        [
-          {
-            "node": "Buscar en Remotive",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Buscar en Tecnoempleo": {
-      "main": [
-        [
-          {
-            "node": "Formatear ofertas",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Buscar en Adzuna": {
-      "main": [
-        [
-          {
-            "node": "Buscar en Tecnoempleo",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Buscar en Remotive": {
-      "main": [
-        [
-          {
-            "node": "Buscar en Adzuna",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Formatear ofertas": {
-      "main": [
-        [
-          {
-            "node": "Wait - Rate Limit Groq",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Loop Over Users": {
       "main": [
         [
@@ -1913,7 +1794,7 @@
         ],
         [
           {
-            "node": "Notion - Ofertas existentes",
+            "node": "CV Server - Buscar para usuaria",
             "type": "main",
             "index": 0
           }
@@ -1931,11 +1812,11 @@
         ]
       ]
     },
-    "Wait - Rate Limit Groq": {
+    "Wait": {
       "main": [
         [
           {
-            "node": "Groq - Generar Ofertas",
+            "node": "CV Server - Generar CV",
             "type": "main",
             "index": 0
           }
@@ -1957,7 +1838,7 @@
       "main": [
         [
           {
-            "node": "Loop Over Users",
+            "node": "Despertar CV Server (buscar)",
             "type": "main",
             "index": 0
           }
@@ -1979,7 +1860,7 @@
       "main": [
         [
           {
-            "node": "Loop Over Users",
+            "node": "Despertar CV Server (buscar)",
             "type": "main",
             "index": 0
           }
@@ -1991,17 +1872,6 @@
         [
           {
             "node": "Code — Normalizar users (schedule)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Wait": {
-      "main": [
-        [
-          {
-            "node": "CV Server - Generar CV",
             "type": "main",
             "index": 0
           }
@@ -2200,39 +2070,6 @@
         ]
       ]
     },
-    "Notion - Crear Oferta": {
-      "main": [
-        [
-          {
-            "node": "Notion - Obtener Datos Recién Creada",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Code - Normalizar Modalidad": {
-      "main": [
-        [
-          {
-            "node": "Notion - Crear Oferta",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Groq - Generar Ofertas": {
-      "main": [
-        [
-          {
-            "node": "Code - Normalizar Modalidad",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Schedule Trigger (9am)": {
       "main": [
         [
@@ -2354,55 +2191,91 @@
         ]
       ]
     },
-    "Code - Extraer ID Mandar (GET)": {
+    "CV Server - Buscar para usuaria": {
       "main": [
         [
           {
-            "node": "Notion - Leer Oferta Mandar (GET)",
+            "node": "Code - Ofertas creadas (endpoint)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code - Registrar fallo búsqueda",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Notion - Leer Oferta Mandar (GET)": {
+    "Code - Ofertas creadas (endpoint)": {
       "main": [
         [
           {
-            "node": "Code - Pagina Confirmar Mandar",
+            "node": "IF - Hay ofertas nuevas",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Code - Pagina Confirmar Mandar": {
+    "IF - Hay ofertas nuevas": {
       "main": [
         [
           {
-            "node": "Respond to Webhook Mandar Empresa",
+            "node": "Notion - Obtener Datos Recién Creada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Users",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Webhook Mandar Empresa (POST)": {
+    "Code - Registrar fallo búsqueda": {
       "main": [
         [
           {
-            "node": "Code - Extraer ID Mandar",
+            "node": "Loop Over Users",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Notion - Leer Oferta Mandar": {
+    "Despertar CV Server (buscar)": {
       "main": [
         [
           {
-            "node": "Code - Decidir Envio Mandar",
+            "node": "Esperar arranque (buscar)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar arranque (buscar)": {
+      "main": [
+        [
+          {
+            "node": "Code - Recuperar usuarias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Recuperar usuarias": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Users",
             "type": "main",
             "index": 0
           }
@@ -2420,11 +2293,22 @@
         ]
       ]
     },
-    "Respond to Webhook Mandar Empresa (POST)": {
+    "Respond to Webhook Aprobar (POST)": {
       "main": [
         [
           {
-            "node": "Code - Solo si Continuar Mandar",
+            "node": "Code - Solo si Continuar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Extraer ID Mandar (GET)": {
+      "main": [
+        [
+          {
+            "node": "Notion - Leer Oferta Mandar (GET)",
             "type": "main",
             "index": 0
           }
@@ -2442,6 +2326,28 @@
         ]
       ]
     },
+    "Code - Pagina Confirmar Descartar": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook Descartar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Decidir Descarte": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook Descartar (POST)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Code - Pagina Confirmar Aprobar": {
       "main": [
         [
@@ -2453,33 +2359,22 @@
         ]
       ]
     },
-    "Respond to Webhook Aprobar (POST)": {
+    "Webhook Mandar Empresa (POST)": {
       "main": [
         [
           {
-            "node": "Code - Solo si Continuar",
+            "node": "Code - Extraer ID Mandar",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Code - Solo si Continuar": {
+    "Respond to Webhook Mandar Empresa (POST)": {
       "main": [
         [
           {
-            "node": "Notion - Marcar Aprobado",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Notion - Leer Estado": {
-      "main": [
-        [
-          {
-            "node": "Code - Decidir Aprobacion",
+            "node": "Code - Solo si Continuar Mandar",
             "type": "main",
             "index": 0
           }
@@ -2497,22 +2392,11 @@
         ]
       ]
     },
-    "Webhook Aprobar (POST)": {
+    "Code - Solo si Continuar": {
       "main": [
         [
           {
-            "node": "Code - Extraer ID",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Code - Extraer ID Descartar": {
-      "main": [
-        [
-          {
-            "node": "Notion - Leer Estado Descartar",
+            "node": "Notion - Marcar Aprobado",
             "type": "main",
             "index": 0
           }
@@ -2530,11 +2414,44 @@
         ]
       ]
     },
-    "Code - Pagina Confirmar Descartar": {
+    "Code - Pagina Confirmar Mandar": {
       "main": [
         [
           {
-            "node": "Respond to Webhook Descartar",
+            "node": "Respond to Webhook Mandar Empresa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Extraer ID Descartar": {
+      "main": [
+        [
+          {
+            "node": "Notion - Leer Estado Descartar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion - Leer Oferta Mandar (GET)": {
+      "main": [
+        [
+          {
+            "node": "Code - Pagina Confirmar Mandar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Aprobar (POST)": {
+      "main": [
+        [
+          {
+            "node": "Code - Extraer ID",
             "type": "main",
             "index": 0
           }
@@ -2574,11 +2491,22 @@
         ]
       ]
     },
-    "Code - Decidir Descarte": {
+    "Notion - Leer Oferta Mandar": {
       "main": [
         [
           {
-            "node": "Respond to Webhook Descartar (POST)",
+            "node": "Code - Decidir Envio Mandar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion - Leer Estado": {
+      "main": [
+        [
+          {
+            "node": "Code - Decidir Aprobacion",
             "type": "main",
             "index": 0
           }

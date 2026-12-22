@@ -10,7 +10,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const DIR = new URL('../workflows/PROD/', import.meta.url).pathname;
-const workflows = readdirSync(DIR).filter((f) => f.endsWith('.json') && !f.startsWith('_'));
+const workflows = readdirSync(DIR).filter((f) => f.endsWith('.json') && !f.startsWith('_') && f !== 'secrets.local.json');
 const codigo = (f) => readFileSync(join(DIR, 'nodes', f), 'utf8');
 const ID = '2f1c3a4b-1111-4222-8333-abcdefabcdef';
 
