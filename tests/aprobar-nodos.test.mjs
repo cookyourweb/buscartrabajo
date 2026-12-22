@@ -51,7 +51,17 @@ test('Aprobado, estados posteriores, Descartado, desconocido o sin estado: stop'
   for (const e of ['Aprobado', 'En proceso', 'Enviado', 'Enviado a empresa', 'Entrevista', 'Oferta recibida', 'Rechazado', 'Descartado', 'Inventado', undefined]) {
     const r = ejecutar('code-decidir-aprobacion.js', { entrada: pagina(e) })[0].json;
     assert.equal(r.decision, 'stop', String(e));
-    assert.match(r.html, /ya estaba aprobada\/procesada/);
+    if (e === undefined) assert.match(r.html, /Estado no reconocido; no se ha hecho nada/);
+    else assert.match(r.html, /ya estaba aprobada\/procesada/);
+  }
+});
+
+test('sin estado (vacio, null o sin select) NO dice "ya estaba aprobada": estado no reconocido', () => {
+  for (const entrada of [pagina(undefined), {}, { properties: null }, { object: 'error' }, { properties: { Estado: { select: { name: '' } } } }]) {
+    const r = ejecutar('code-decidir-aprobacion.js', { entrada })[0].json;
+    assert.equal(r.decision, 'stop');
+    assert.match(r.html, /Estado no reconocido; no se ha hecho nada/);
+    assert.ok(!/ya estaba aprobada/.test(r.html));
   }
 });
 
