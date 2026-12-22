@@ -64,7 +64,8 @@ panel es la cara visible.
       |     filtro por stack y rol + anti-spam contra ofertas ya en Notion
       |     tope de 12 ofertas, Groq formatea, Notion crea la oferta, Brevo avisa
       |
-      +-- Aprobar:
+      +-- Aprobar (el enlace del correo es un GET que solo muestra un botón; el POST
+      |   del botón hace el trabajo, y solo si la oferta sigue en «Pendiente»):
       |     marca Aprobado, lee la oferta, genera la carta y el CV
       |     (cv-server), Brevo avisa «CV y carta listos», Notion guarda el resultado
       |
