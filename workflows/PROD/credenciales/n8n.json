@@ -1,0 +1,12 @@
+{
+  "_que_es": "Inventario de las credenciales de n8n que usa workflow.json. Solo ids y nombres, nunca secretos. Si rotás o recreás una credencial en n8n, actualizá este archivo y workflow.json en el mismo PR.",
+  "_verificado": "2026-12-22 contra /rest/credentials de producción",
+  "credenciales": [
+    { "tipo": "notionApi", "id": "R0C6ZOcs9pOAOGnC", "nombre": "Notion account 5", "usa": "integración «Buscar Trabajo» de Notion (token rotado el 17-dic)" },
+    { "tipo": "sendInBlueApi", "id": "rIV8aruieHBr9uC3", "nombre": "Brevo account", "usa": "correos de carta+CV, confirmaciones y errores" },
+    { "tipo": "httpHeaderAuth", "id": "f4OvDtVAyru10LAJ", "nombre": "cv-server clave de maquina", "usa": "llamadas a cv-server" }
+  ],
+  "retiradas": [
+    { "tipo": "notionApi", "id": "ip1cxJYN655BWVcw", "nombre": "Notion account", "motivo": "token anulado el 17-dic; credencial borrada el 22-dic" }
+  ]
+}
