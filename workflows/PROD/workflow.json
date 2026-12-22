@@ -291,7 +291,7 @@
           "name": "Brevo account"
         }
       },
-      "continueOnFail": true
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -1833,6 +1833,59 @@
         6272,
         3908
       ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://api.notion.com/v1/pages/{{ $('Code - Solo si Continuar Mandar').first().json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2022-06-28"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  properties: {\n    Estado: { select: { name: 'En proceso' } },\n    'Fecha Envio Empresa': { date: null }\n  }\n}) }}",
+        "options": {}
+      },
+      "id": "8364c824-e5aa-4722-90e6-c3724f85e65c",
+      "name": "Notion - Revertir Enviado Mandar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        7392,
+        3848
+      ],
+      "credentials": {
+        "notionApi": {
+          "id": "R0C6ZOcs9pOAOGnC",
+          "name": "Notion account 5"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "errorMessage": "=Mandar Empresa: Brevo no pudo enviar la candidatura a la empresa. El estado se devolvió a «En proceso» (revert {{ $json.error ? 'FALLÓ, revisá Notion a mano' : 'ok' }}). Revisá el email de la empresa y volvé a pulsar."
+      },
+      "id": "88701e37-3640-46a3-995e-bd03f09e54ac",
+      "name": "Stop - Fallo Envio Mandar",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        7616,
+        3848
+      ]
     }
   ],
   "pinData": {},
@@ -2604,6 +2657,29 @@
         [
           {
             "node": "Stop - Error Botones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brevo - Email Confirmación": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Notion - Revertir Enviado Mandar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion - Revertir Enviado Mandar": {
+      "main": [
+        [
+          {
+            "node": "Stop - Fallo Envio Mandar",
             "type": "main",
             "index": 0
           }
