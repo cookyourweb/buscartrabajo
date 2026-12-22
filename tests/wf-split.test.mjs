@@ -62,3 +62,24 @@ test('la ruta queda guardada en secrets.local.json para que wf-join la restaure'
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('wf-join da al webhook POST el mismo path que al GET (resuelve por el marcador)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'wf-join-'));
+  try {
+    const marcador = '@@SECRET:Webhook Aprobar';
+    writeFileSync(join(dir, 'workflow.json'), JSON.stringify({
+      nodes: [
+        { name: 'Webhook Aprobar', type: 'n8n-nodes-base.webhook', parameters: { path: marcador } },
+        { name: 'Webhook Aprobar (POST)', type: 'n8n-nodes-base.webhook', parameters: { path: marcador, httpMethod: 'POST' } },
+      ],
+      connections: {},
+    }));
+    writeFileSync(join(dir, 'secrets.local.json'), JSON.stringify({ 'Webhook Aprobar': RUTA }));
+    const out = join(dir, 'out.json');
+    execFileSync('node', [join(dirname(SCRIPT), 'wf-join.mjs'), dir, out], { stdio: 'pipe' });
+    const wf = JSON.parse(readFileSync(out, 'utf8'));
+    assert.deepEqual(wf.nodes.map((n) => n.parameters.path), [RUTA, RUTA]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
