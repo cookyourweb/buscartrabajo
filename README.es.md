@@ -66,11 +66,13 @@ panel es la cara visible.
       |
       +-- Aprobar:
       |     marca Aprobado, lee la oferta, genera la carta y el CV
-      |     (cv-server), Brevo manda "revisar y enviar", Notion guarda el resultado
+      |     (cv-server), Brevo avisa «CV y carta listos», Notion guarda el resultado
       |
-      +-- Mandar a empresa:
-            lee la carta ya editada; con email de empresa, envía carta y CV
-            (replyTo = email del usuario); sin él, avisa al usuario de que aplique a mano
+      +-- Mandar a empresa (solo si la oferta trae «Email empresa»):
+            el enlace del correo es un GET que solo muestra la página con el destinatario
+            y un botón; el POST del botón lee la oferta de Notion y solo envía carta y CV
+            (replyTo = email del usuario) si hay email válido, CV y carta listos y no se
+            envió ya. Sin email: el correo trae «Abrir oferta» para aplicar en su portal
 ```
 
 ### Stack

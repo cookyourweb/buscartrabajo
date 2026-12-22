@@ -308,3 +308,18 @@ test('--json devuelve JSON valido y sin violaciones', () => {
   assert.ok(json.secrets_file_present === true || json.secrets_file_present === false);
   assert.equal(json.ok, true);
 });
+
+// Dos webhooks (GET y POST de Aprobar) comparten path. Un solo secreto, un solo marcador,
+// y el marcador no depende del orden de los nodos en el export.
+test('dos webhooks con el mismo path comparten marcador y un unico secreto', () => {
+  for (const orden of [['Webhook Aprobar', 'Webhook Aprobar (POST)'], ['Webhook Aprobar (POST)', 'Webhook Aprobar']]) {
+    const wf = { nodes: orden.map((name) => ({ name, type: 'n8n-nodes-base.webhook', parameters: { path: 'ruta-viva' } })) };
+    wf.nodes.push({ name: 'Code', type: 'n8n-nodes-base.code', parameters: { jsCode: "'/webhook/ruta-viva?id='" } });
+    const { workflow, secretos } = redactarPaths(wf);
+    assert.deepEqual(secretos, { 'Webhook Aprobar': 'ruta-viva' });
+    for (const n of workflow.nodes.filter((x) => x.type.endsWith('webhook'))) {
+      assert.equal(n.parameters.path, `${PREFIJO_SECRETO}Webhook Aprobar`);
+    }
+    assert.ok(workflow.nodes[2].parameters.jsCode.includes(`${PREFIJO_SECRETO}Webhook Aprobar`));
+  }
+});

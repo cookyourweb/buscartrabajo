@@ -31,13 +31,25 @@ export function redactarPaths(workflowOriginal) {
   const workflow = structuredClone(workflowOriginal);
   const secretos = {};
 
+  // Dos webhooks pueden compartir path con metodos distintos (Aprobar: el GET
+  // muestra la pagina, el POST hace el trabajo). Comparten tambien marcador y
+  // secreto: el del nombre menor, para que no dependa del orden del export.
+  const nombrePorPath = {};
   for (const nodo of workflow.nodes ?? []) {
     const p = nodo.parameters;
     if (!esWebhook(nodo) || typeof p?.path !== 'string') continue;
     if (p.path.startsWith(PREFIJO_SECRETO)) continue;   // ya redactado
+    const actual = nombrePorPath[p.path];
+    if (actual === undefined || nodo.name < actual) nombrePorPath[p.path] = nodo.name;
+  }
+  for (const nodo of workflow.nodes ?? []) {
+    const p = nodo.parameters;
+    if (!esWebhook(nodo) || typeof p?.path !== 'string') continue;
+    if (p.path.startsWith(PREFIJO_SECRETO)) continue;
 
-    secretos[nodo.name] = p.path;
-    p.path = `${PREFIJO_SECRETO}${nodo.name}`;
+    const nombre = nombrePorPath[p.path];
+    secretos[nombre] = p.path;
+    p.path = `${PREFIJO_SECRETO}${nombre}`;
   }
 
   // Las rutas no viven solo en el campo `path`. Los nodos de codigo que arman
