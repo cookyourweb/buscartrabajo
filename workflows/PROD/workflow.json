@@ -385,8 +385,17 @@
     {
       "parameters": {
         "respondWith": "text",
-        "responseBody": "✅ Oferta descartada correctamente",
-        "options": {}
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
@@ -863,7 +872,7 @@
     {
       "parameters": {
         "method": "PATCH",
-        "url": "=https://api.notion.com/v1/pages/{{ $json.query.id }}",
+        "url": "=https://api.notion.com/v1/pages/{{ $json.id }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "notionApi",
         "sendHeaders": true,
@@ -887,8 +896,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        5376,
-        3424
+        6496,
+        3648
       ],
       "id": "a432bb9d-4aee-4cc3-9da9-a9b692f34475",
       "name": "Notion - Marcar Descartado",
@@ -1707,6 +1716,133 @@
       ],
       "id": "e2a4ac41-84cd-45d7-9a7c-3bec6df52402",
       "name": "Code - Solo si Continuar"
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-pagina-confirmar-descartar.js"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5376,
+        3424
+      ],
+      "id": "6d4d0ec0-adeb-56c9-965a-8f64f70f1f08",
+      "name": "Code - Pagina Confirmar Descartar"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "@@SECRET:Webhook Descartar",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        5152,
+        3648
+      ],
+      "id": "98af88b4-b50a-5a79-8a24-5dfba6ed370a",
+      "name": "Webhook Descartar (POST)",
+      "webhookId": "webhook-descartar-id-post"
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-extraer-id.js"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5376,
+        3648
+      ],
+      "id": "73a8a9f4-b6bb-5202-9438-1bf8f6725484",
+      "name": "Code - Extraer ID Descartar"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.notion.com/v1/pages/{{ $json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2022-06-28"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5600,
+        3648
+      ],
+      "id": "4d7c4e9c-b0b0-5721-b7db-26908d6ea3f2",
+      "name": "Notion - Leer Estado Descartar",
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 4000,
+      "credentials": {
+        "notionApi": {
+          "id": "ip1cxJYN655BWVcw",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-decidir-descarte.js"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5824,
+        3648
+      ],
+      "id": "920b23cc-2b24-583d-bf97-9359cbf7e1d2",
+      "name": "Code - Decidir Descarte"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        6048,
+        3648
+      ],
+      "id": "f7c6f1ec-9e95-50ca-89a3-4d020005512a",
+      "name": "Respond to Webhook Descartar (POST)"
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-solo-si-continuar.js"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6272,
+        3648
+      ],
+      "id": "066b43f8-e7cf-56df-849d-452d3621d3c4",
+      "name": "Code - Solo si Continuar Descartar"
     }
   ],
   "pinData": {},
@@ -2009,17 +2145,6 @@
         ]
       ]
     },
-    "Notion - Marcar Descartado": {
-      "main": [
-        [
-          {
-            "node": "Respond to Webhook Descartar",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Webhook Mandar Empresa": {
       "main": [
         [
@@ -2035,7 +2160,7 @@
       "main": [
         [
           {
-            "node": "Notion - Marcar Descartado",
+            "node": "Code - Pagina Confirmar Descartar",
             "type": "main",
             "index": 0
           }
@@ -2377,6 +2502,83 @@
         [
           {
             "node": "Code - Extraer ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Extraer ID Descartar": {
+      "main": [
+        [
+          {
+            "node": "Notion - Leer Estado Descartar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion - Leer Estado Descartar": {
+      "main": [
+        [
+          {
+            "node": "Code - Decidir Descarte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Pagina Confirmar Descartar": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook Descartar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Descartar (POST)": {
+      "main": [
+        [
+          {
+            "node": "Code - Extraer ID Descartar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Solo si Continuar Descartar": {
+      "main": [
+        [
+          {
+            "node": "Notion - Marcar Descartado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook Descartar (POST)": {
+      "main": [
+        [
+          {
+            "node": "Code - Solo si Continuar Descartar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Decidir Descarte": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook Descartar (POST)",
             "type": "main",
             "index": 0
           }

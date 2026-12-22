@@ -323,3 +323,14 @@ test('dos webhooks con el mismo path comparten marcador y un unico secreto', () 
     assert.ok(workflow.nodes[2].parameters.jsCode.includes(`${PREFIJO_SECRETO}Webhook Aprobar`));
   }
 });
+
+// Lo mismo para Descartar: el marcador tiene que seguir siendo exactamente
+// "Webhook Descartar" (el del GET) para que secrets.local.json no cambie.
+test('Descartar (GET y POST) comparte marcador "Webhook Descartar", sea cual sea el orden', () => {
+  for (const orden of [['Webhook Descartar', 'Webhook Descartar (POST)'], ['Webhook Descartar (POST)', 'Webhook Descartar']]) {
+    const wf = { nodes: orden.map((name) => ({ name, type: 'n8n-nodes-base.webhook', parameters: { path: 'ruta-descartar' } })) };
+    const { workflow, secretos } = redactarPaths(wf);
+    assert.deepEqual(secretos, { 'Webhook Descartar': 'ruta-descartar' });
+    for (const n of workflow.nodes) assert.equal(n.parameters.path, `${PREFIJO_SECRETO}Webhook Descartar`);
+  }
+});
