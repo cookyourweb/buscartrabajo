@@ -337,13 +337,22 @@
     {
       "parameters": {
         "respondWith": "text",
-        "responseBody": "✅ Oferta aprobada - Generando carta y CV...",
-        "options": {}
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
       },
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        5376,
+        5600,
         2368
       ],
       "id": "b2c5b539-1844-4ddb-bbff-1d983e958892",
@@ -727,8 +736,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        5600,
-        2368
+        5376,
+        2592
       ],
       "id": "44f819c1-9e95-460a-a3cd-933b562efade",
       "name": "Code - Extraer ID"
@@ -1584,6 +1593,120 @@
       ],
       "id": "3f0c0a52-6a11-4c0e-9d3a-0b6f4a1d7e08",
       "name": "Code - Solo si Continuar Mandar"
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-pagina-confirmar-aprobar.js"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5376,
+        2368
+      ],
+      "id": "e5e9644e-011e-48dd-88ab-406f5b24f798",
+      "name": "Code - Pagina Confirmar Aprobar"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "@@SECRET:Webhook Aprobar",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        5152,
+        2592
+      ],
+      "id": "d4e00806-4ca6-4111-8901-27c12cabf1fc",
+      "name": "Webhook Aprobar (POST)",
+      "webhookId": "aprobar-id-post"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.notion.com/v1/pages/{{ $json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "notionApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "2022-06-28"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5600,
+        2592
+      ],
+      "id": "ddf9ad3d-b22b-4cca-857e-2cb5c045f517",
+      "name": "Notion - Leer Estado",
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 4000,
+      "credentials": {
+        "notionApi": {
+          "id": "ip1cxJYN655BWVcw",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-decidir-aprobacion.js"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5824,
+        2592
+      ],
+      "id": "bcbe75f1-5181-4e70-b8a5-1a6535a4ec66",
+      "name": "Code - Decidir Aprobacion"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        6048,
+        2592
+      ],
+      "id": "b42221fa-d0c7-4f54-8f68-4c4fa0f86a6b",
+      "name": "Respond to Webhook Aprobar (POST)"
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-solo-si-continuar.js"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6272,
+        2592
+      ],
+      "id": "e2a4ac41-84cd-45d7-9a7c-3bec6df52402",
+      "name": "Code - Solo si Continuar"
     }
   ],
   "pinData": {},
@@ -1738,17 +1861,6 @@
         ]
       ]
     },
-    "Respond to Webhook Aprobar": {
-      "main": [
-        [
-          {
-            "node": "Code - Extraer ID",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Wait": {
       "main": [
         [
@@ -1835,7 +1947,7 @@
       "main": [
         [
           {
-            "node": "Notion - Marcar Aprobado",
+            "node": "Notion - Leer Estado",
             "type": "main",
             "index": 0
           }
@@ -1846,7 +1958,7 @@
       "main": [
         [
           {
-            "node": "Respond to Webhook Aprobar",
+            "node": "Code - Pagina Confirmar Aprobar",
             "type": "main",
             "index": 0
           }
@@ -2199,6 +2311,72 @@
         [
           {
             "node": "Notion - Marcar Enviado a empresa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Pagina Confirmar Aprobar": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook Aprobar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook Aprobar (POST)": {
+      "main": [
+        [
+          {
+            "node": "Code - Solo si Continuar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Solo si Continuar": {
+      "main": [
+        [
+          {
+            "node": "Notion - Marcar Aprobado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion - Leer Estado": {
+      "main": [
+        [
+          {
+            "node": "Code - Decidir Aprobacion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Decidir Aprobacion": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook Aprobar (POST)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Aprobar (POST)": {
+      "main": [
+        [
+          {
+            "node": "Code - Extraer ID",
             "type": "main",
             "index": 0
           }
