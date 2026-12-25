@@ -38,27 +38,37 @@ test('también funciona si n8n no lanza y avisa con isExecuted', () => {
   assert.equal(new Function('$input', '$', codigo)($input, $)[0].json.accion, 'descartar');
 });
 
-test('token inválido: dice que es la credencial de Notion y dónde revisarla', () => {
+test('clave de maquina inválida: lo dice y dónde revisarla', () => {
   const r = ejecutar(err401, 'Code - Extraer ID');
-  assert.equal(r.motivo, 'credencial-notion');
-  assert.match(r.html, /credencial de Notion no es válida/);
+  assert.equal(r.motivo, 'clave-de-maquina');
+  assert.match(r.html, /clave de máquina/);
   assert.match(r.html, /Credentials/);
-  // Aunque n8n no traiga httpCode, el texto del error basta.
-  assert.equal(ejecutar({ error: { message: 'API token is invalid.' } }, 'Code - Extraer ID').motivo, 'credencial-notion');
 });
 
 test('oferta inexistente, límite y otros fallos tienen su propio mensaje', () => {
   assert.equal(ejecutar(err404, 'Code - Extraer ID').motivo, 'oferta-no-encontrada');
-  assert.equal(ejecutar({ error: { httpCode: '429' } }, 'Code - Extraer ID').motivo, 'limite-notion');
+  assert.equal(ejecutar({ error: { httpCode: '429' } }, 'Code - Extraer ID').motivo, 'limite');
   const otro = ejecutar(err500, 'Code - Extraer ID');
-  assert.equal(otro.motivo, 'notion-no-responde');
+  assert.equal(otro.motivo, 'cv-server-no-responde');
   assert.match(otro.html, /código 502/);
+  // La respuesta de cv-server llega entera cuando no es 200 ni un 409 normal.
+  assert.equal(ejecutar({ statusCode: 404 }, 'Code - Extraer ID').motivo, 'oferta-no-encontrada');
+  assert.equal(ejecutar({ statusCode: 409, motivo: 'ambigua' }, 'Code - Extraer ID').motivo, 'oferta-ambigua');
 });
 
-test('siempre dice que no se ha hecho nada', () => {
-  for (const e of [err401, err404, err500, {}]) {
+test('si no se sabe si la escritura llegó, no afirma que no se ha hecho nada', () => {
+  for (const [e, nodo] of [[err500, 'Code - Extraer ID'], [{ error: { message: 'timeout' } }, 'Code - Extraer ID Descartar']]) {
+    const { html } = ejecutar(e, nodo);
+    assert.match(html, /No puedo confirmar/);
+    assert.ok(!/No se ha hecho nada/.test(html));
+  }
+});
+
+test('cuando es seguro (no llegó a escribir), dice que no se ha hecho nada', () => {
+  for (const e of [err401, err404]) {
     assert.match(ejecutar(e, 'Code - Extraer ID').html, /No se ha hecho nada/);
   }
+  assert.match(ejecutar(err500, 'Code - Extraer ID Mandar (GET)').html, /No se ha hecho nada/);
 });
 
 test('nunca copia el error crudo en la página', () => {
@@ -69,7 +79,7 @@ test('nunca copia el error crudo en la página', () => {
 });
 
 // --- cableado en el workflow ---
-const LECTORES = ['Notion - Leer Estado', 'Notion - Leer Estado Descartar', 'Notion - Leer Oferta Mandar', 'Notion - Leer Oferta Mandar (GET)'];
+const LECTORES = ['cv-server - Aprobar', 'cv-server - Descartar', 'Notion - Leer Oferta Mandar', 'Notion - Leer Oferta Mandar (GET)'];
 const salidas = (n, i) => (wf.connections[n]?.main?.[i] || []).map((e) => e.node);
 function alcanzables(desde) {
   const vistos = new Set();
@@ -83,7 +93,7 @@ function alcanzables(desde) {
   return vistos;
 }
 
-test('los 3 nodos que leen Notion mandan su error a la página de error', () => {
+test('las llamadas de los botones mandan su error a la página de error', () => {
   for (const n of LECTORES) {
     assert.equal(by[n].onError, 'continueErrorOutput', n);
     assert.deepEqual(salidas(n, 1), ['Code - Pagina Error Botones'], n);

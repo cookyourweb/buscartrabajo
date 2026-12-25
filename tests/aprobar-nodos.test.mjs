@@ -16,77 +16,55 @@ function ejecutar(fichero, { entrada = {}, extraerId = { id: ID } } = {}) {
   return new Function('$input', '$', codigo(fichero))($input, $);
 }
 
-const pagina = (estado) => ({ id: ID, properties: { Estado: estado === undefined ? { select: null } : { select: { name: estado } } } });
+const respuesta = (estado, motivo = 'estado') => ({ statusCode: 409, body: { motivo, estado_actual: estado } });
+const aprobada = { statusCode: 200, body: { cambiado: true, oferta: { id: ID, empresa: 'ACME' } } };
+const decidir = (entrada) => ejecutar('code-decidir-aprobacion.js', { entrada })[0].json;
 
-test('la pagina de confirmacion es un formulario POST sin action, con el id', () => {
-  const html = ejecutar('code-pagina-confirmar-aprobar.js', { entrada: { query: { id: ID } } })[0].json.html;
-  assert.match(html, /<form method="post" action="">/);
-  assert.ok(html.includes(`<input type="hidden" name="id" value="${ID}">`));
-  assert.match(html, /Aprobar y generar CV/);
-  assert.match(html, /¿Aprobar esta oferta y generar CV y carta\?/);
-});
-
-test('la pagina escapa el id: no se puede inyectar HTML', () => {
-  const malo = '"><script>alert(1)</script>';
-  const html = ejecutar('code-pagina-confirmar-aprobar.js', { entrada: { query: { id: malo } } })[0].json.html;
-  assert.ok(!html.includes('<script'));
-  assert.ok(!html.includes('alert'));
-});
-
-test('sin id valido no hay formulario', () => {
-  for (const query of [{}, { id: '' }, { id: '../x' }, { id: 'a"b' }]) {
-    const html = ejecutar('code-pagina-confirmar-aprobar.js', { entrada: { query } })[0].json.html;
-    assert.ok(!/<form/.test(html));
-  }
-});
-
-test('solo el estado pendiente continua', () => {
-  const r = ejecutar('code-decidir-aprobacion.js', { entrada: pagina('Pendiente') })[0].json;
+test('solo el 200 de cv-server continua, y lleva la oferta', () => {
+  const r = decidir(aprobada);
   assert.equal(r.decision, 'continue');
   assert.equal(r.id, ID);
+  assert.equal(r.oferta.empresa, 'ACME');
   assert.match(r.html, /Aprobada/);
 });
 
-test('Aprobado, estados posteriores, Descartado, desconocido o sin estado: stop', () => {
+test('un 409 por estado es stop', () => {
   for (const e of ['Aprobado', 'En proceso', 'Enviado', 'Enviado a empresa', 'Entrevista', 'Oferta recibida', 'Rechazado', 'Descartado', 'Inventado', undefined]) {
-    const r = ejecutar('code-decidir-aprobacion.js', { entrada: pagina(e) })[0].json;
-    assert.equal(r.decision, 'stop', String(e));
+    assert.equal(decidir(respuesta(e)).decision, 'stop', String(e));
   }
 });
 
 test('solo los estados de una oferta ya aprobada dicen "ya estaba aprobada"', () => {
   for (const e of ['Aprobado', 'En proceso', 'Enviado', 'Enviado a empresa', 'Entrevista', 'Oferta recibida', 'Rechazado']) {
-    assert.match(ejecutar('code-decidir-aprobacion.js', { entrada: pagina(e) })[0].json.html, /ya estaba aprobada\/procesada/, e);
+    assert.match(decidir(respuesta(e)).html, /ya estaba aprobada\/procesada/, e);
   }
 });
 
 test('Descartado o un estado que no conocemos (p. ej. Caducada, de panel-puente): mensaje neutro', () => {
   for (const e of ['Descartado', 'Caducada', 'Inventado']) {
-    const r = ejecutar('code-decidir-aprobacion.js', { entrada: pagina(e) })[0].json;
-    assert.equal(r.decision, 'stop', e);
+    const r = decidir(respuesta(e));
     assert.doesNotMatch(r.html, /ya estaba aprobada/, e);
     assert.match(r.html, new RegExp('Esta oferta está en estado «' + e + '»; no se ha hecho nada'), e);
   }
 });
 
-test('sin estado (vacio, null o sin select) NO dice "ya estaba aprobada": estado no reconocido', () => {
-  for (const entrada of [pagina(undefined), {}, { properties: null }, { object: 'error' }, { properties: { Estado: { select: { name: '' } } } }]) {
-    const r = ejecutar('code-decidir-aprobacion.js', { entrada })[0].json;
+test('sin estado NO dice "ya estaba aprobada": estado no reconocido', () => {
+  for (const e of [undefined, null, '']) {
+    const r = decidir(respuesta(e));
     assert.equal(r.decision, 'stop');
     assert.match(r.html, /Estado no reconocido; no se ha hecho nada/);
     assert.ok(!/ya estaba aprobada/.test(r.html));
   }
 });
 
-test('una respuesta de Notion rara (sin properties) es stop', () => {
-  for (const entrada of [{}, { properties: null }, { object: 'error' }]) {
-    assert.equal(ejecutar('code-decidir-aprobacion.js', { entrada })[0].json.decision, 'stop');
+test('cualquier otra respuesta de cv-server es error, nunca continua', () => {
+  for (const entrada of [{}, { statusCode: 200, body: {} }, { statusCode: 404 }, { statusCode: 503 }, respuesta(undefined, 'ambigua')]) {
+    assert.equal(decidir(entrada).decision, 'error', JSON.stringify(entrada));
   }
 });
 
 test('el estado se escapa en la pagina', () => {
-  const r = ejecutar('code-decidir-aprobacion.js', { entrada: pagina('<b>x</b>') })[0].json;
-  assert.ok(!r.html.includes('<b>x</b>'));
+  assert.ok(!decidir(respuesta('<b>x</b>')).html.includes('<b>x</b>'));
 });
 
 test('"Solo si Continuar" deja pasar solo decision=continue', () => {

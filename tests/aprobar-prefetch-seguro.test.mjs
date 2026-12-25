@@ -67,26 +67,6 @@ for (const f of workflows) {
     assert.notEqual(post.webhookId, get.webhookId);
   });
 
-  test(`${f}: en el POST, leer el estado y decidir van ANTES de marcar Aprobado`, () => {
-    const sinComprobar = alcanzables(wf, 'Webhook Aprobar (POST)', ['Notion - Leer Estado', 'Code - Decidir Aprobacion']);
-    assert.ok(!sinComprobar.has('Notion - Marcar Aprobado'), 'hay un camino al marcado sin comprobar el estado');
-    assert.ok(!sinComprobar.has('Notion - Marcar En Proceso'));
-    const conComprobar = alcanzables(wf, 'Webhook Aprobar (POST)');
-    for (const n of ['Notion - Leer Estado', 'Code - Decidir Aprobacion', 'Notion - Marcar Aprobado', 'Groq - Generar Carta']) {
-      assert.ok(conComprobar.has(n), `el POST no llega a ${n}`);
-    }
-  });
-
-  test(`${f}: el POST responde antes de marcar, y "Leer Estado" solo lee`, () => {
-    const sinRespuesta = alcanzables(wf, 'Webhook Aprobar (POST)', ['Respond to Webhook Aprobar (POST)']);
-    assert.ok(!sinRespuesta.has('Notion - Marcar Aprobado'), 'se marca sin haber respondido');
-    const leer = nodo('Notion - Leer Estado');
-    assert.ok(!leer.parameters.method || leer.parameters.method === 'GET');
-    assert.ok(/api\.notion\.com\/v1\/pages\//.test(leer.parameters.url));
-    assert.ok(!leer.parameters.sendBody);
-    assert.deepEqual(leer.credentials, nodo('Notion - Obtener Datos Oferta').credentials);
-  });
-
   test(`${f}: la respuesta es HTML utf-8`, () => {
     for (const n of ['Respond to Webhook Aprobar', 'Respond to Webhook Aprobar (POST)']) {
       const cab = nodo(n).parameters.options?.responseHeaders?.entries ?? [];
@@ -94,8 +74,17 @@ for (const f of workflows) {
     }
   });
 
-  test(`${f}: el otro camino a Marcar Aprobado (Extraer IDs Aprobadas) sigue igual`, () => {
-    assert.deepEqual(destinos(wf, 'Extraer IDs Aprobadas'), ['Notion - Marcar Aprobado']);
+  // Los IGVSEBCp1sFMXYYB-* son instantaneas historicas del 1-nov: el cableado de hoy es workflow.json.
+  if (f !== 'workflow.json') continue;
+
+  test(`${f}: en el POST, pedir "aprobar" a cv-server y responder van ANTES de generar`, () => {
+    const sinPedir = alcanzables(wf, 'Webhook Aprobar (POST)', ['cv-server - Aprobar']);
+    const sinRespuesta = alcanzables(wf, 'Webhook Aprobar (POST)', ['Respond to Webhook Aprobar (POST)']);
+    for (const n of ['Groq - Generar Carta', 'CV Server - Generar CV', 'Despertar CV Server']) {
+      assert.ok(!sinPedir.has(n), `hay un camino a ${n} sin pedir la accion`);
+      assert.ok(!sinRespuesta.has(n), `${n} sin haber respondido`);
+      assert.ok(alcanzables(wf, 'Webhook Aprobar (POST)').has(n), `el POST no llega a ${n}`);
+    }
   });
 
   test(`${f}: el codigo inline coincide con nodes/*.js`, () => {
