@@ -33,7 +33,7 @@ test('el inventario no tiene credenciales que ya nadie usa', () => {
   assert.deepEqual(sobran, []);
 });
 
-test('todos los nodos de Notion comparten una única credencial', () => {
-  const ids = new Set(usos.filter((u) => u.tipo === 'notionApi').map((u) => u.id));
-  assert.equal(ids.size, 1, `Hay ${ids.size} credenciales de Notion distintas`);
+test('ningún nodo usa una credencial pendiente de borrar', () => {
+  const pendientes = new Set(inv.pendientes_de_borrar.map((c) => c.id));
+  assert.deepEqual(usos.filter((u) => pendientes.has(u.id)).map((u) => u.nodo), []);
 });

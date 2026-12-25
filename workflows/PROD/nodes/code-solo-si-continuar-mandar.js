@@ -1,3 +1,3 @@
-// Mandar Empresa, tras responder al navegador: solo si la decision es "continue" se envia y se marca;
-// con cualquier otra, no sale ningun item y la cadena se para (nada de enviar ni de marcar).
-return $input.all().filter((i) => i.json.decision === 'continue');
+// Mandar Empresa, after answering the browser: only an offer that cv-server LOCKED goes on
+// ("continue" with the attempt of the lock). Anything else emits no item: nothing is sent.
+return $input.all().filter((i) => i.json.decision === 'continue' && i.json.intento);
