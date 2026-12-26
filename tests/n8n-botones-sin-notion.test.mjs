@@ -101,7 +101,8 @@ test('Descartar: names the action and says it is done', () => {
 test('cron: health first, then the approved list, then ONE offer down the same branch', () => {
   const r = cron();
   assert.equal(r.roto, null);
-  assert.deepEqual(r.llamadas.slice(0, 3).map((l) => [l.method, l.url]), [
+  assert.deepEqual(r.llamadas.slice(0, 4).map((l) => [l.method, l.url]), [
+    ['GET', `${CV}/health`],
     ['GET', `${CV}/maquina/salud`],
     ['GET', `${CV}/maquina/ofertas?estado=Aprobado&limite=25`],
     ['POST', `${CV}/maquina/ofertas/${ID}/acciones/aprobar`],
@@ -112,7 +113,7 @@ test('cron: health first, then the approved list, then ONE offer down the same b
 
 test('cron: a failing health check stops before listing', () => {
   const r = cron({ 'cv-server - Salud (cron)': { status: 503, body: {} } });
-  assert.equal(r.llamadas.length, 1);
+  assert.deepEqual(nombres(r), ['Despertar CV Server (salud cron)', 'cv-server - Salud (cron)']);
   assert.ok(r.roto);
 });
 
