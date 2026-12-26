@@ -37,8 +37,12 @@ function alcanzables(wf, origen, bloqueados = []) {
 }
 
 const ENVIO = ['Code - Preparar Confirmación', 'Brevo - Email Confirmación'];
-const MARCADO = 'Notion - Marcar Enviado a empresa';
-const COMPROBAR = ['Notion - Leer Oferta Mandar', 'Code - Decidir Envio Mandar'];
+// Los IGVSEBCp1sFMXYYB-* son instantaneas historicas del 1-nov, aun con nodos de Notion.
+const NOMBRES = (f) => (f === 'workflow.json'
+  ? { marcado: 'cv-server - Bloquear Envio', comprobar: ['cv-server - Leer Oferta Mandar', 'Code - Revisar Envio Mandar'],
+    leerGet: /^=?https:\/\/cv-server-ggd8\.onrender\.com\/maquina\/ofertas\// }
+  : { marcado: 'Notion - Marcar Enviado a empresa', comprobar: ['Notion - Leer Oferta Mandar', 'Code - Decidir Envio Mandar'],
+    leerGet: /^=?https:\/\/api\.notion\.com\/v1\/pages\// });
 
 test('hay workflows versionados que comprobar', () => {
   assert.ok(workflows.length >= 1);
@@ -48,6 +52,7 @@ for (const f of workflows) {
   const wf = JSON.parse(readFileSync(join(DIR, f), 'utf8'));
   const nodo = (n) => wf.nodes.find((x) => x.name === n);
   const webhooks = wf.nodes.filter((n) => TIPO(n) === 'webhook');
+  const { marcado: MARCADO, comprobar: COMPROBAR, leerGet } = NOMBRES(f);
 
   test(`${f}: ningun camino desde un webhook GET llega a enviar ni a marcar`, () => {
     for (const w of webhooks.filter((x) => (x.parameters.httpMethod ?? 'GET') === 'GET')) {
@@ -58,7 +63,7 @@ for (const f of workflows) {
     }
   });
 
-  test(`${f}: el GET de Mandar solo lee de Notion y responde (sin escrituras)`, () => {
+  test(`${f}: el GET de Mandar solo lee la oferta y responde (sin escrituras)`, () => {
     const get = nodo('Webhook Mandar Empresa');
     assert.ok(get, 'falta Webhook Mandar Empresa');
     assert.ok((get.parameters.httpMethod ?? 'GET') === 'GET');
@@ -66,11 +71,11 @@ for (const f of workflows) {
     assert.ok(abajo.some((n) => TIPO(n) === 'respondToWebhook'), 'el GET no responde');
     for (const n of abajo) {
       // stopAndError no escribe: solo falla la ejecucion para que llegue el correo de error.
-      assert.ok(['code', 'respondToWebhook', 'httpRequest', 'stopAndError'].includes(TIPO(n)), `${n.name}: ${n.type}`);
+      assert.ok(['code', 'if', 'respondToWebhook', 'httpRequest', 'stopAndError'].includes(TIPO(n)), `${n.name}: ${n.type}`);
       if (TIPO(n) === 'httpRequest') {
         assert.ok(!n.parameters.method || n.parameters.method === 'GET', `${n.name} no es GET`);
         assert.ok(!n.parameters.sendBody, `${n.name} manda body`);
-        assert.ok(/^=?https:\/\/api\.notion\.com\/v1\/pages\//.test(n.parameters.url), n.name);
+        assert.ok(leerGet.test(n.parameters.url), n.name);
       }
     }
   });
@@ -97,37 +102,16 @@ for (const f of workflows) {
     }
   });
 
-  test(`${f}: el POST responde antes de marcar y de enviar`, () => {
+  test(`${f}: el POST responde antes de enviar, y no envia sin pasar por el filtro`, () => {
     const sinRespuesta = alcanzables(wf, 'Webhook Mandar Empresa (POST)', ['Respond to Webhook Mandar Empresa (POST)']);
-    for (const n of [...ENVIO, MARCADO]) assert.ok(!sinRespuesta.has(n), `${n} sin haber respondido`);
-    assert.ok(alcanzables(wf, 'Webhook Mandar Empresa (POST)', ['Code - Solo si Continuar Mandar']).has(MARCADO) === false,
-      'se marca sin pasar por el filtro "Solo si Continuar"');
-  });
-
-  test(`${f}: leer la oferta solo lee, con las credenciales de Notion de siempre`, () => {
-    for (const n of ['Notion - Leer Oferta Mandar', 'Notion - Leer Oferta Mandar (GET)']) {
-      const leer = nodo(n);
-      assert.ok(leer, `falta ${n}`);
-      assert.ok(!leer.parameters.method || leer.parameters.method === 'GET');
-      assert.ok(/api\.notion\.com\/v1\/pages\//.test(leer.parameters.url));
-      assert.ok(!leer.parameters.sendBody);
-      assert.deepEqual(leer.credentials, nodo('Notion - Leer Oferta Mandar').credentials);
+    const sinFiltro = alcanzables(wf, 'Webhook Mandar Empresa (POST)', ['Code - Solo si Continuar Mandar']);
+    for (const n of ENVIO) assert.ok(!sinRespuesta.has(n) && !sinFiltro.has(n), n);
+    // Hoy el cerrojo lo pone cv-server y el filtro exige su intento: sin cerrojo no hay envio.
+    if (f === 'workflow.json') {
+      const filtro = readFileSync(join(DIR, 'nodes', 'code-solo-si-continuar-mandar.js'), 'utf8');
+      const pasan = new Function('$input', filtro)({ all: () => [{ json: { decision: 'continue' } }] });
+      assert.equal(pasan.length, 0, 'deja enviar sin intento');
     }
-  });
-
-  test(`${f}: el destinatario sale de la lectura de Notion, nunca de la query`, () => {
-    const prep = nodo('Code - Preparar Confirmación').parameters.jsCode;
-    const inline = prep.startsWith('@@FILE:') ? readFileSync(join(DIR, prep.slice(7)), 'utf8') : prep;
-    assert.match(inline, /\$\('Notion - Obtener Datos Mandar'\)/);
-    assert.match(inline, /p\['Email empresa'\]\?\.email/);
-    for (const n of ['Code - Preparar Confirmación', 'Code - Decidir Envio Mandar', 'Code - Pagina Confirmar Mandar']) {
-      const c = nodo(n).parameters.jsCode;
-      const src = c.startsWith('@@FILE:') ? readFileSync(join(DIR, c.slice(7)), 'utf8') : c;
-      if (n !== 'Code - Pagina Confirmar Mandar') assert.ok(!/query|\$input\.first\(\)\.json\.(body|email)/.test(src), `${n} lee la query/body`);
-      assert.ok(!/query\??\.(email|to|destinatario)/i.test(src), `${n} usa un email de la query`);
-    }
-    // El unico webhook que alimenta al nodo de envio es el POST, y su id se valida.
-    assert.match(nodo('Code - Extraer ID Mandar').parameters.jsCode, /^@@FILE:|\[0-9a-fA-F-\]/);
   });
 
   test(`${f}: la respuesta es HTML utf-8`, () => {
@@ -151,12 +135,22 @@ for (const f of workflows) {
   // Los IGVSEBCp1sFMXYYB-* son instantaneas historicas del 1-nov: el codigo de hoy es el de workflow.json.
   if (f !== 'workflow.json') continue;
 
+  test(`${f}: el destinatario sale de cv-server, nunca de la peticion`, () => {
+    const codigo = (n) => readFileSync(join(DIR, nodo(n).parameters.jsCode.slice(7)), 'utf8');
+    for (const n of ['Code - Preparar Confirmación', 'Code - Revisar Envio Mandar', 'Code - Decidir Envio Mandar', 'Code - Pagina Confirmar Mandar']) {
+      assert.ok(!/query|\.body\?\.(email|to)\b|\$input\.first\(\)\.json\.email/.test(codigo(n)), `${n} lee la peticion`);
+    }
+    assert.match(codigo('Code - Preparar Confirmación'), /to: \[\{ email: emailEmpresa \}\]/);
+    assert.match(codigo('Code - Extraer ID Mandar'), /\[0-9a-fA-F-\]/);
+  });
+
   test(`${f}: el codigo inline coincide con nodes/*.js`, () => {
     for (const [n, fichero] of [
       ['Code - Extraer ID Mandar (GET)', 'code-extraer-id-mandar-get.js'],
       ['Code - Pagina Confirmar Mandar', 'code-pagina-confirmar-mandar.js'],
       ['Code - Extraer ID Mandar', 'code-extraer-id-mandar.js'],
       ['Code - Decidir Envio Mandar', 'code-decidir-envio-mandar.js'],
+      ['Code - Revisar Envio Mandar', 'code-revisar-envio-mandar.js'],
       ['Code - Solo si Continuar Mandar', 'code-solo-si-continuar-mandar.js'],
       ['Code - Preparar Confirmación', 'code-preparar-confirmacion.js'],
       ['Code - Preparar Email Carta+CV', 'code-preparar-email-carta-cv.js'],

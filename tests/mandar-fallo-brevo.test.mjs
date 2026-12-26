@@ -23,11 +23,8 @@ function alcanzables(desde) {
 }
 
 const BREVO = 'Brevo - Email Confirmación';
-const REVERTIR = 'Notion - Revertir Enviado Mandar';
+const REVERTIR = 'cv-server - Revertir Envio';
 const STOP = 'Stop - Fallo Envio Mandar';
-
-// Evalua el jsonBody de n8n ("={{ JSON.stringify({...}) }}") con $json vacio.
-const cuerpo = (n) => JSON.parse(new Function('$json', 'return ' + by[n].parameters.jsonBody.replace(/^=\{\{/, '').replace(/\}\}$/, ''))({}));
 
 test('Brevo ya no traga el error: su salida de error va a revertir el estado', () => {
   assert.ok(!by[BREVO].continueOnFail, 'continueOnFail escondia el fallo');
@@ -35,20 +32,13 @@ test('Brevo ya no traga el error: su salida de error va a revertir el estado', (
   assert.deepEqual(salidas(BREVO, 1), [REVERTIR]);
 });
 
-test('revertir devuelve la oferta a "En proceso" y borra la fecha de envío', () => {
+test('revertir pide la accion a cv-server con la misma credencial que el cerrojo', () => {
   const r = by[REVERTIR];
   assert.equal(r.type, 'n8n-nodes-base.httpRequest');
-  assert.equal(r.parameters.method, 'PATCH');
-  assert.match(r.parameters.url, /api\.notion\.com\/v1\/pages\/\{\{ \$\('Code - Solo si Continuar Mandar'\)\.first\(\)\.json\.id \}\}$/);
-  assert.deepEqual(by[REVERTIR].credentials, by['Notion - Marcar Enviado a empresa'].credentials);
-  const b = cuerpo(REVERTIR);
-  assert.equal(b.properties.Estado.select.name, 'En proceso');
-  assert.equal(b.properties['Fecha Envio Empresa'].date, null);
-});
-
-test('"En proceso" es justo el estado que permite volver a pulsar Mandar', () => {
-  const decidir = readFileSync(new URL('../workflows/PROD/nodes/code-decidir-envio-mandar.js', import.meta.url), 'utf8');
-  assert.match(decidir, /'En proceso'/);
+  assert.equal(r.parameters.method, 'POST');
+  assert.match(r.parameters.url, /\/maquina\/ofertas\/\{\{ \$\('Code - Solo si Continuar Mandar'\)\.first\(\)\.json\.id \}\}\/acciones\/revertir-envio$/);
+  assert.match(r.parameters.jsonBody, /intento: \$\('Code - Solo si Continuar Mandar'\)\.first\(\)\.json\.intento/);
+  assert.deepEqual(r.credentials, by['cv-server - Bloquear Envio'].credentials);
 });
 
 test('después de revertir, la ejecución falla (correo de error), aunque el revert falle', () => {
@@ -62,7 +52,7 @@ test('el camino de fallo no reintenta el envío ni vuelve a marcar "Enviado"', (
   const abajo = alcanzables(REVERTIR);
   assert.deepEqual([...abajo], [STOP]);
   assert.ok(!abajo.has(BREVO));
-  assert.ok(!abajo.has('Notion - Marcar Enviado a empresa'));
+  assert.ok(!abajo.has('cv-server - Bloquear Envio'));
 });
 
 test('el envío correcto no dispara nada más (la salida normal de Brevo sigue vacía)', () => {

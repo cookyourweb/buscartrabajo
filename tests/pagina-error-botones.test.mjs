@@ -79,7 +79,7 @@ test('nunca copia el error crudo en la página', () => {
 });
 
 // --- cableado en el workflow ---
-const LECTORES = ['cv-server - Aprobar', 'cv-server - Descartar', 'Notion - Leer Oferta Mandar', 'Notion - Leer Oferta Mandar (GET)'];
+const LECTORES = ['cv-server - Aprobar', 'cv-server - Descartar', 'cv-server - Leer Oferta Mandar', 'cv-server - Leer Oferta Mandar (GET)', 'cv-server - Bloquear Envio'];
 const salidas = (n, i) => (wf.connections[n]?.main?.[i] || []).map((e) => e.node);
 function alcanzables(desde) {
   const vistos = new Set();

@@ -425,83 +425,8 @@
         3648
       ],
       "id": "6188e890-e192-46a0-8efb-57097c1000a5",
-      "name": "Code - Preparar Confirmación"
-    },
-    {
-      "parameters": {
-        "url": "=https://api.notion.com/v1/pages/{{ $json.id }}",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "notionApi",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Notion-Version",
-              "value": "2022-06-28"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        6720,
-        3648
-      ],
-      "id": "68a6916d-d259-4ec9-9261-36d72b0e9be3",
-      "name": "Notion - Obtener Datos Mandar",
-      "retryOnFail": true,
-      "maxTries": 4,
-      "waitBetweenTries": 4000,
-      "credentials": {
-        "notionApi": {
-          "id": "R0C6ZOcs9pOAOGnC",
-          "name": "Notion account 5"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "method": "PATCH",
-        "url": "=https://api.notion.com/v1/pages/{{ $json.id }}",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "notionApi",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Notion-Version",
-              "value": "2022-06-28"
-            },
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  properties: {\n    Estado: { select: { name: 'Enviado a empresa' } },\n    'Fecha Envio Empresa': { date: { start: $json.fechaEnvio } }\n  }\n}) }}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        6496,
-        3648
-      ],
-      "id": "2a128832-be2b-44fc-85f0-b365717cc841",
-      "name": "Notion - Marcar Enviado a empresa",
-      "retryOnFail": true,
-      "maxTries": 4,
-      "waitBetweenTries": 4000,
-      "credentials": {
-        "notionApi": {
-          "id": "R0C6ZOcs9pOAOGnC",
-          "name": "Notion account 5"
-        }
-      }
+      "name": "Code - Preparar Confirmación",
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -982,41 +907,6 @@
     },
     {
       "parameters": {
-        "url": "=https://api.notion.com/v1/pages/{{ $json.id }}",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "notionApi",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Notion-Version",
-              "value": "2022-06-28"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        5600,
-        3424
-      ],
-      "id": "3f0c0a52-6a11-4c0e-9d3a-0b6f4a1d7e02",
-      "name": "Notion - Leer Oferta Mandar (GET)",
-      "retryOnFail": true,
-      "maxTries": 4,
-      "waitBetweenTries": 4000,
-      "credentials": {
-        "notionApi": {
-          "id": "R0C6ZOcs9pOAOGnC",
-          "name": "Notion account 5"
-        }
-      },
-      "onError": "continueErrorOutput"
-    },
-    {
-      "parameters": {
         "jsCode": "@@FILE:nodes/code-pagina-confirmar-mandar.js"
       },
       "type": "n8n-nodes-base.code",
@@ -1044,41 +934,6 @@
       "id": "3f0c0a52-6a11-4c0e-9d3a-0b6f4a1d7e04",
       "name": "Webhook Mandar Empresa (POST)",
       "webhookId": "webhook-mandar-empresa-id-post"
-    },
-    {
-      "parameters": {
-        "url": "=https://api.notion.com/v1/pages/{{ $json.id }}",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "notionApi",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Notion-Version",
-              "value": "2022-06-28"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        5600,
-        3648
-      ],
-      "id": "3f0c0a52-6a11-4c0e-9d3a-0b6f4a1d7e05",
-      "name": "Notion - Leer Oferta Mandar",
-      "retryOnFail": true,
-      "maxTries": 4,
-      "waitBetweenTries": 4000,
-      "credentials": {
-        "notionApi": {
-          "id": "R0C6ZOcs9pOAOGnC",
-          "name": "Notion account 5"
-        }
-      },
-      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -1343,47 +1198,7 @@
     },
     {
       "parameters": {
-        "method": "PATCH",
-        "url": "=https://api.notion.com/v1/pages/{{ $('Code - Solo si Continuar Mandar').first().json.id }}",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "notionApi",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Notion-Version",
-              "value": "2022-06-28"
-            },
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  properties: {\n    Estado: { select: { name: 'En proceso' } },\n    'Fecha Envio Empresa': { date: null }\n  }\n}) }}",
-        "options": {}
-      },
-      "id": "8364c824-e5aa-4722-90e6-c3724f85e65c",
-      "name": "Notion - Revertir Enviado Mandar",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        7392,
-        3848
-      ],
-      "credentials": {
-        "notionApi": {
-          "id": "R0C6ZOcs9pOAOGnC",
-          "name": "Notion account 5"
-        }
-      },
-      "onError": "continueRegularOutput"
-    },
-    {
-      "parameters": {
-        "errorMessage": "=Mandar Empresa: Brevo no pudo enviar la candidatura a la empresa. El estado se devolvió a «En proceso» (revert {{ $json.error ? 'FALLÓ, revisá Notion a mano' : 'ok' }}). Revisá el email de la empresa y volvé a pulsar."
+        "errorMessage": "=Mandar Empresa: Brevo no pudo enviar la candidatura a la empresa. El estado se devolvió a «En proceso» (revert {{ $json.error ? 'FALLÓ, revisa la oferta a mano' : 'ok' }}). Revisa el email de la empresa y vuelve a pulsar."
       },
       "id": "88701e37-3640-46a3-995e-bd03f09e54ac",
       "name": "Stop - Fallo Envio Mandar",
@@ -1721,6 +1536,250 @@
         5936,
         3808
       ]
+    },
+    {
+      "parameters": {
+        "url": "=https://cv-server-ggd8.onrender.com/maquina/ofertas/{{ $json.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 90000
+        }
+      },
+      "id": "a58e7d2f-d4a6-426c-bba2-4a54002990a3",
+      "name": "cv-server - Leer Oferta Mandar (GET)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5600,
+        3424
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "f4OvDtVAyru10LAJ",
+          "name": "cv-server clave de maquina"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "5cd8ec71-7084-4eb0-9b8a-a02e682b68c5",
+              "leftValue": "={{ $json.decision }}",
+              "rightValue": "error",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "12cce571-15e5-4f16-85bd-da0b8f9e2af3",
+      "name": "IF - Mandar GET respondió",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        5936,
+        3584
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://cv-server-ggd8.onrender.com/maquina/ofertas/{{ $json.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 90000
+        }
+      },
+      "id": "498ec88a-ae3e-4865-a35a-32e4f3c47e85",
+      "name": "cv-server - Leer Oferta Mandar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5600,
+        3648
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "f4OvDtVAyru10LAJ",
+          "name": "cv-server clave de maquina"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "@@FILE:nodes/code-revisar-envio-mandar.js"
+      },
+      "id": "346712af-55b1-4410-8963-b10fc4e8e2cf",
+      "name": "Code - Revisar Envio Mandar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5712,
+        3840
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "ffdef4fd-9adb-4cf3-b987-ae7d5748649d",
+              "leftValue": "={{ $json.decision }}",
+              "rightValue": "continue",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d700bfda-a995-40d4-b0e1-9912b3f9acb4",
+      "name": "IF - Bloquear envío",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        5824,
+        4000
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://cv-server-ggd8.onrender.com/maquina/ofertas/{{ $json.id }}/acciones/bloquear-envio",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 90000
+        }
+      },
+      "id": "230588e6-e2c3-46bd-bea2-663531241e95",
+      "name": "cv-server - Bloquear Envio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6496,
+        3648
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "f4OvDtVAyru10LAJ",
+          "name": "cv-server clave de maquina"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "483f2218-8003-4e29-8e42-8266a52db6cc",
+              "leftValue": "={{ $json.decision }}",
+              "rightValue": "error",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f6723873-07e4-4d4a-8952-1681f1e6b4eb",
+      "name": "IF - Mandar POST respondió",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        5936,
+        3808
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://cv-server-ggd8.onrender.com/maquina/ofertas/{{ $('Code - Solo si Continuar Mandar').first().json.id }}/acciones/revertir-envio",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ intento: $('Code - Solo si Continuar Mandar').first().json.intento }) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "77e100be-71df-4e4f-8eec-06862122bf27",
+      "name": "cv-server - Revertir Envio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        7392,
+        3848
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "f4OvDtVAyru10LAJ",
+          "name": "cv-server clave de maquina"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
     }
   ],
   "pinData": {},
@@ -1877,25 +1936,10 @@
             "type": "main",
             "index": 0
           }
-        ]
-      ]
-    },
-    "Notion - Obtener Datos Mandar": {
-      "main": [
+        ],
         [
           {
-            "node": "Code - Preparar Confirmación",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Notion - Marcar Enviado a empresa": {
-      "main": [
-        [
-          {
-            "node": "Notion - Obtener Datos Mandar",
+            "node": "cv-server - Revertir Envio",
             "type": "main",
             "index": 0
           }
@@ -1906,7 +1950,7 @@
       "main": [
         [
           {
-            "node": "Notion - Leer Oferta Mandar",
+            "node": "cv-server - Leer Oferta Mandar",
             "type": "main",
             "index": 0
           }
@@ -2162,7 +2206,7 @@
       "main": [
         [
           {
-            "node": "Respond to Webhook Mandar Empresa (POST)",
+            "node": "IF - Mandar POST respondió",
             "type": "main",
             "index": 0
           }
@@ -2184,7 +2228,7 @@
       "main": [
         [
           {
-            "node": "Notion - Leer Oferta Mandar (GET)",
+            "node": "cv-server - Leer Oferta Mandar (GET)",
             "type": "main",
             "index": 0
           }
@@ -2195,7 +2239,7 @@
       "main": [
         [
           {
-            "node": "Notion - Marcar Enviado a empresa",
+            "node": "Code - Preparar Confirmación",
             "type": "main",
             "index": 0
           }
@@ -2283,7 +2327,7 @@
       "main": [
         [
           {
-            "node": "Respond to Webhook Mandar Empresa",
+            "node": "IF - Mandar GET respondió",
             "type": "main",
             "index": 0
           }
@@ -2295,24 +2339,6 @@
         [
           {
             "node": "cv-server - Descartar",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Notion - Leer Oferta Mandar (GET)": {
-      "main": [
-        [
-          {
-            "node": "Code - Pagina Confirmar Mandar",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Code - Pagina Error Botones",
             "type": "main",
             "index": 0
           }
@@ -2346,24 +2372,6 @@
         []
       ]
     },
-    "Notion - Leer Oferta Mandar": {
-      "main": [
-        [
-          {
-            "node": "Code - Decidir Envio Mandar",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Code - Pagina Error Botones",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Code - Pagina Error Botones": {
       "main": [
         [
@@ -2391,18 +2399,7 @@
         [],
         [
           {
-            "node": "Notion - Revertir Enviado Mandar",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Notion - Revertir Enviado Mandar": {
-      "main": [
-        [
-          {
-            "node": "Stop - Fallo Envio Mandar",
+            "node": "cv-server - Revertir Envio",
             "type": "main",
             "index": 0
           }
@@ -2552,6 +2549,136 @@
         [
           {
             "node": "Code - Pagina Error Botones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cv-server - Leer Oferta Mandar (GET)": {
+      "main": [
+        [
+          {
+            "node": "Code - Pagina Confirmar Mandar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code - Pagina Error Botones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Mandar GET respondió": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook Mandar Empresa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code - Pagina Error Botones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cv-server - Leer Oferta Mandar": {
+      "main": [
+        [
+          {
+            "node": "Code - Revisar Envio Mandar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code - Pagina Error Botones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Revisar Envio Mandar": {
+      "main": [
+        [
+          {
+            "node": "IF - Bloquear envío",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Bloquear envío": {
+      "main": [
+        [
+          {
+            "node": "cv-server - Bloquear Envio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "IF - Mandar POST respondió",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cv-server - Bloquear Envio": {
+      "main": [
+        [
+          {
+            "node": "Code - Decidir Envio Mandar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code - Pagina Error Botones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Mandar POST respondió": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook Mandar Empresa (POST)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code - Pagina Error Botones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cv-server - Revertir Envio": {
+      "main": [
+        [
+          {
+            "node": "Stop - Fallo Envio Mandar",
             "type": "main",
             "index": 0
           }
