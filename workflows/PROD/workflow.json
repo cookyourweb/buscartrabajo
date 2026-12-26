@@ -242,7 +242,6 @@
       ],
       "id": "cc8c2230-297f-484c-a74d-f08cea4e8345",
       "name": "Brevo - Email Confirmación",
-      "retryOnFail": true,
       "credentials": {
         "sendInBlueApi": {
           "id": "rIV8aruieHBr9uC3",
@@ -280,7 +279,6 @@
       ],
       "id": "92b77b4e-e82c-4794-8127-464fcf653cfe",
       "name": "Brevo - Enviar Carta+CV",
-      "retryOnFail": true,
       "credentials": {
         "sendInBlueApi": {
           "id": "rIV8aruieHBr9uC3",
@@ -502,7 +500,6 @@
       ],
       "id": "ea7b67de-83f0-454e-9bbc-3beab743a0e7",
       "name": "Brevo - Enviar Notificacion",
-      "retryOnFail": true,
       "credentials": {
         "sendInBlueApi": {
           "id": "rIV8aruieHBr9uC3",
@@ -1233,7 +1230,7 @@
         }
       },
       "retryOnFail": true,
-      "maxTries": 4,
+      "maxTries": 5,
       "waitBetweenTries": 5000
     },
     {
@@ -1260,7 +1257,7 @@
         }
       },
       "retryOnFail": true,
-      "maxTries": 4,
+      "maxTries": 5,
       "waitBetweenTries": 5000
     },
     {
@@ -1396,7 +1393,7 @@
         }
       },
       "retryOnFail": true,
-      "maxTries": 4,
+      "maxTries": 5,
       "waitBetweenTries": 5000
     },
     {
@@ -1423,7 +1420,7 @@
         }
       },
       "retryOnFail": true,
-      "maxTries": 4,
+      "maxTries": 5,
       "waitBetweenTries": 5000,
       "notes": "Temporal (D20): la rama del cron de 15 min se borra en F1-11b.",
       "notesInFlow": true
@@ -1567,7 +1564,7 @@
         }
       },
       "retryOnFail": true,
-      "maxTries": 4,
+      "maxTries": 5,
       "waitBetweenTries": 5000,
       "onError": "continueErrorOutput"
     },
@@ -1634,7 +1631,7 @@
         }
       },
       "retryOnFail": true,
-      "maxTries": 4,
+      "maxTries": 5,
       "waitBetweenTries": 5000,
       "onError": "continueErrorOutput"
     },
@@ -1780,6 +1777,76 @@
       "maxTries": 4,
       "waitBetweenTries": 5000,
       "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://cv-server-ggd8.onrender.com/health",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "9aaa85ba-590d-4384-8d77-5fdf6cdbd222",
+      "name": "Despertar CV Server (salud busqueda)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4704,
+        2880
+      ],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput",
+      "notes": "Wakes cv-server before the health check: a node retry is capped at ~20 s, less than a cold start (26-dic)."
+    },
+    {
+      "parameters": {
+        "amount": 60
+      },
+      "id": "009e330a-bc1a-4e91-8699-d4f88f04c974",
+      "name": "Esperar arranque (salud busqueda)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4928,
+        2880
+      ],
+      "webhookId": "ba943b0e-3ed5-4d25-9510-6d37f9fea7ac"
+    },
+    {
+      "parameters": {
+        "url": "https://cv-server-ggd8.onrender.com/health",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "243ebb66-546b-4bf5-9ec7-12de6d200c8d",
+      "name": "Despertar CV Server (salud cron)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4704,
+        2048
+      ],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput",
+      "notes": "Wakes cv-server before the health check: a node retry is capped at ~20 s, less than a cold start (26-dic)."
+    },
+    {
+      "parameters": {
+        "amount": 60
+      },
+      "id": "c40d8bbf-e541-438a-bcf8-ac43d489b60b",
+      "name": "Esperar arranque (salud cron)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4928,
+        2048
+      ],
+      "webhookId": "6a559bf4-393d-4624-9d27-4cf1921bd8fb"
     }
   ],
   "pinData": {},
@@ -2005,7 +2072,7 @@
       "main": [
         [
           {
-            "node": "cv-server - Salud (busqueda)",
+            "node": "Despertar CV Server (salud busqueda)",
             "type": "main",
             "index": 0
           }
@@ -2016,7 +2083,7 @@
       "main": [
         [
           {
-            "node": "cv-server - Salud (busqueda)",
+            "node": "Despertar CV Server (salud busqueda)",
             "type": "main",
             "index": 0
           }
@@ -2049,7 +2116,7 @@
       "main": [
         [
           {
-            "node": "cv-server - Salud (cron)",
+            "node": "Despertar CV Server (salud cron)",
             "type": "main",
             "index": 0
           }
@@ -2679,6 +2746,50 @@
         [
           {
             "node": "Stop - Fallo Envio Mandar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Despertar CV Server (salud busqueda)": {
+      "main": [
+        [
+          {
+            "node": "Esperar arranque (salud busqueda)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar arranque (salud busqueda)": {
+      "main": [
+        [
+          {
+            "node": "cv-server - Salud (busqueda)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Despertar CV Server (salud cron)": {
+      "main": [
+        [
+          {
+            "node": "Esperar arranque (salud cron)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Esperar arranque (salud cron)": {
+      "main": [
+        [
+          {
+            "node": "cv-server - Salud (cron)",
             "type": "main",
             "index": 0
           }
