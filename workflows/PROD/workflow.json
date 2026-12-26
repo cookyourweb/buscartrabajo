@@ -143,48 +143,6 @@
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "https://api.notion.com/v1/databases/34811515f4b280f19a42f8da5e91a8fe/query",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "notionApi",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Notion-Version",
-              "value": "2022-06-28"
-            },
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({\n  filter: { property: 'Activo', checkbox: { equals: true } },\n  page_size: 100\n}) }}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        5376,
-        3008
-      ],
-      "id": "fbabc539-2de3-4b92-91de-14c9aff6a155",
-      "name": "Notion — Query usuarios activos",
-      "retryOnFail": true,
-      "maxTries": 4,
-      "waitBetweenTries": 4000,
-      "credentials": {
-        "notionApi": {
-          "id": "R0C6ZOcs9pOAOGnC",
-          "name": "Notion account 5"
-        }
-      }
-    },
-    {
-      "parameters": {
         "respondWith": "text",
         "responseBody": "={{ $json.html }}",
         "options": {
@@ -842,134 +800,6 @@
       ],
       "id": "7abcc871-c143-47ea-b15f-eebab16cfa9d",
       "name": "Code - Preparar Email Notificacion"
-    },
-    {
-      "parameters": {
-        "url": "=https://api.notion.com/v1/pages/{{ $json.id }}",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "notionApi",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Notion-Version",
-              "value": "2022-06-28"
-            },
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        8064,
-        3040
-      ],
-      "id": "3bc6fcd5-81d4-4e7b-abf6-02e1b080828f",
-      "name": "Notion - Obtener Datos Recién Creada",
-      "retryOnFail": true,
-      "maxTries": 4,
-      "waitBetweenTries": 4000,
-      "credentials": {
-        "notionApi": {
-          "id": "R0C6ZOcs9pOAOGnC",
-          "name": "Notion account 5"
-        }
-      },
-      "continueOnFail": true
-    },
-    {
-      "parameters": {
-        "resource": "databasePage",
-        "databaseId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "33d11515f4b281efa776d0ea698b748f"
-        },
-        "title": "={{ $json.empresa || 'Sin nombre' }}",
-        "propertiesUi": {
-          "propertyValues": [
-            {
-              "key": "Puesto|rich_text",
-              "textContent": "={{ $json.puesto }}"
-            },
-            {
-              "key": "Salario|rich_text",
-              "textContent": "={{ $json.salario }}"
-            },
-            {
-              "key": "Modalidad|select",
-              "selectValue": "={{ $json.modalidad }}"
-            },
-            {
-              "key": "Ubicación|rich_text",
-              "textContent": "={{ $json.ubicacion }}"
-            },
-            {
-              "key": "Link oferta|url",
-              "urlValue": "={{ $json.link }}"
-            },
-            {
-              "key": "Notas|rich_text",
-              "textContent": "={{ $json.descripcion_corta }}"
-            },
-            {
-              "key": "Estado|select",
-              "selectValue": "=Pendiente"
-            },
-            {
-              "key": "Nombre Contacto|rich_text",
-              "textContent": "={{ $json.nombre_contacto || '' }}"
-            },
-            {
-              "key": "Email empresa|email",
-              "emailValue": "={{ $json.email_contacto && $json.email_contacto.includes('@') ? $json.email_contacto : null }}"
-            },
-            {
-              "key": "Fecha Publicacion|date",
-              "date": "={{ /^\\d{4}-\\d{2}-\\d{2}/.test(($json.fecha_publicacion || \"\").toString()) ? $json.fecha_publicacion : $now.toFormat(\"yyyy-MM-dd\") }}"
-            },
-            {
-              "key": "Usuario|relation",
-              "relationValue": "={{ $json.user_id ? [$json.user_id] : [] }}"
-            },
-            {
-              "key": "Email Enviado|email",
-              "emailValue": "={{ $('Code - Normalizar Modalidad').item.json.email_usuario || '' }}"
-            },
-            {
-              "key": "Idioma|select",
-              "selectValue": "={{ $json.idioma || 'es' }}"
-            },
-            {
-              "key": "Descripción|rich_text",
-              "textContent": "={{ $json.descripcion_full }}"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.notion",
-      "typeVersion": 2.2,
-      "position": [
-        7840,
-        3040
-      ],
-      "id": "ad85cffa-1d31-4d0e-a903-3120a56af9ca",
-      "name": "Notion - Crear Oferta",
-      "retryOnFail": true,
-      "maxTries": 4,
-      "waitBetweenTries": 4000,
-      "credentials": {
-        "notionApi": {
-          "id": "R0C6ZOcs9pOAOGnC",
-          "name": "Notion account 5"
-        }
-      }
     },
     {
       "parameters": {
@@ -1887,6 +1717,60 @@
         7616,
         3848
       ]
+    },
+    {
+      "parameters": {
+        "url": "https://cv-server-ggd8.onrender.com/maquina/salud",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "9fb6e34d-631f-4305-aa16-ed09fbebfc50",
+      "name": "cv-server - Salud (busqueda)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5152,
+        3008
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "f4OvDtVAyru10LAJ",
+          "name": "cv-server clave de maquina"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "url": "https://cv-server-ggd8.onrender.com/maquina/usuarias/activas",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "2df51a32-3385-4fbd-9c80-85834bbc20a6",
+      "name": "cv-server - Usuarias activas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5376,
+        3008
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "f4OvDtVAyru10LAJ",
+          "name": "cv-server clave de maquina"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 4,
+      "waitBetweenTries": 5000
     }
   ],
   "pinData": {},
@@ -1969,17 +1853,6 @@
         [
           {
             "node": "Despertar CV Server (buscar)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Notion — Query usuarios activos": {
-      "main": [
-        [
-          {
-            "node": "Code — Normalizar users (schedule)",
             "type": "main",
             "index": 0
           }
@@ -2167,22 +2040,11 @@
         ]
       ]
     },
-    "Notion - Obtener Datos Recién Creada": {
-      "main": [
-        [
-          {
-            "node": "Code - Preparar Email Notificacion",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Schedule Trigger (9am)": {
       "main": [
         [
           {
-            "node": "Notion — Query usuarios activos",
+            "node": "cv-server - Salud (busqueda)",
             "type": "main",
             "index": 0
           }
@@ -2193,7 +2055,7 @@
       "main": [
         [
           {
-            "node": "Notion — Query usuarios activos",
+            "node": "cv-server - Salud (busqueda)",
             "type": "main",
             "index": 0
           }
@@ -2332,7 +2194,7 @@
       "main": [
         [
           {
-            "node": "Notion - Obtener Datos Recién Creada",
+            "node": "Code - Preparar Email Notificacion",
             "type": "main",
             "index": 0
           }
@@ -2688,6 +2550,28 @@
         [
           {
             "node": "Stop - Fallo Envio Mandar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cv-server - Salud (busqueda)": {
+      "main": [
+        [
+          {
+            "node": "cv-server - Usuarias activas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cv-server - Usuarias activas": {
+      "main": [
+        [
+          {
+            "node": "Code — Normalizar users (schedule)",
             "type": "main",
             "index": 0
           }
