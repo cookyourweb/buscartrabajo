@@ -111,7 +111,7 @@ for (const f of workflows) {
       assert.ok(!leer.parameters.method || leer.parameters.method === 'GET');
       assert.ok(/api\.notion\.com\/v1\/pages\//.test(leer.parameters.url));
       assert.ok(!leer.parameters.sendBody);
-      assert.deepEqual(leer.credentials, nodo('Notion - Obtener Datos Oferta').credentials);
+      assert.deepEqual(leer.credentials, nodo('Notion - Leer Oferta Mandar').credentials);
     }
   });
 
@@ -147,6 +147,9 @@ for (const f of workflows) {
             assert.ok(nombres.has(dest.node), `${origen} -> ${dest.node} no existe`);
     }
   });
+
+  // Los IGVSEBCp1sFMXYYB-* son instantaneas historicas del 1-nov: el codigo de hoy es el de workflow.json.
+  if (f !== 'workflow.json') continue;
 
   test(`${f}: el codigo inline coincide con nodes/*.js`, () => {
     for (const [n, fichero] of [

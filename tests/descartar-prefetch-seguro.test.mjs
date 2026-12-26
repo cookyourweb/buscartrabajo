@@ -59,40 +59,42 @@ test('la pagina de Descartar escapa el id y sin id valido no hay formulario', ()
   }
 });
 
-test('Descartar: solo "Pendiente" continua', () => {
-  const r = ejecutar('code-decidir-descarte.js', { entrada: pagina('Pendiente') })[0].json;
+const respuesta = (estado, motivo = 'estado') => ({ statusCode: 409, body: { motivo, estado_actual: estado } });
+const decidir = (entrada) => ejecutar('code-decidir-descarte.js', { entrada })[0].json;
+
+test('Descartar: el 200 de cv-server es "descartada"', () => {
+  const r = decidir({ statusCode: 200, body: { cambiado: true } });
   assert.equal(r.decision, 'continue');
   assert.equal(r.id, ID);
-  assert.match(r.html, /descartada/i);
+  assert.match(r.html, /descartada correctamente/);
 });
 
 test('Descartar: ya "Descartado" => stop con "ya estaba descartada"', () => {
-  const r = ejecutar('code-decidir-descarte.js', { entrada: pagina('Descartado') })[0].json;
+  const r = decidir(respuesta('Descartado'));
   assert.equal(r.decision, 'stop');
-  assert.match(r.html, /Esta oferta ya estaba descartada/);
+  assert.match(r.html, /ya estaba descartada/);
 });
 
 test('Descartar: cualquier otro estado => stop, nombra el estado y pide cambiarlo a mano', () => {
-  for (const e of ['Aprobado', 'En proceso', 'Enviado', 'Enviado a empresa', 'Entrevista', 'Rechazado']) {
-    const r = ejecutar('code-decidir-descarte.js', { entrada: pagina(e) })[0].json;
+  for (const e of ['Aprobado', 'En proceso', 'Enviado a empresa', 'Entrevista', 'Rechazado']) {
+    const r = decidir(respuesta(e));
     assert.equal(r.decision, 'stop', e);
-    assert.ok(r.html.includes(`estado: ${e}`) || r.html.includes(`"${e}"`) || r.html.includes(e), e);
+    assert.ok(r.html.includes(e), e);
     assert.match(r.html, /Notion/);
-    assert.match(r.html, /a mano/);
+    assert.ok(!/descartada correctamente/.test(r.html), e);
     assert.ok(!/ya estaba descartada/.test(r.html), e);
   }
 });
 
-test('Descartar: sin estado o respuesta rara => stop "Estado no reconocido"', () => {
-  for (const entrada of [pagina(undefined), {}, { properties: null }, { object: 'error' }, { properties: { Estado: { select: { name: '' } } } }]) {
-    const r = ejecutar('code-decidir-descarte.js', { entrada })[0].json;
-    assert.equal(r.decision, 'stop');
-    assert.match(r.html, /Estado no reconocido; no se ha hecho nada/);
+test('Descartar: sin estado => "Estado no reconocido"; respuesta rara => error', () => {
+  assert.match(decidir(respuesta(null)).html, /Estado no reconocido/);
+  for (const entrada of [{}, { statusCode: 200, body: {} }, { statusCode: 500 }, respuesta(undefined, 'ambigua')]) {
+    assert.equal(decidir(entrada).decision, 'error', JSON.stringify(entrada));
   }
 });
 
 test('Descartar: el estado se escapa en la pagina', () => {
-  const r = ejecutar('code-decidir-descarte.js', { entrada: pagina('<b>x</b>') })[0].json;
+  const r = decidir(respuesta('<b>x</b>'));
   assert.equal(r.decision, 'stop');
   assert.ok(!r.html.includes('<b>x</b>'));
 });
@@ -116,7 +118,6 @@ for (const f of workflows) {
       assert.ok(['code', 'respondToWebhook'].includes(TIPO(nodo(n))), `el GET llega a ${n} (${nodo(n).type})`);
       assert.ok(!/notion/i.test(n), `el GET llega a ${n}`);
     }
-    assert.ok(!abajo.includes('Notion - Marcar Descartado'));
   });
 
   test(`${f}: existe un webhook POST de Descartar en el mismo path`, () => {
@@ -136,38 +137,6 @@ for (const f of workflows) {
     }
   });
 
-  test(`${f}: en el POST, leer el estado y decidir van ANTES de Marcar Descartado`, () => {
-    const sinComprobar = alcanzables(wf, 'Webhook Descartar (POST)', ['Notion - Leer Estado Descartar', 'Code - Decidir Descarte']);
-    assert.ok(!sinComprobar.has('Notion - Marcar Descartado'), 'hay un camino al marcado sin comprobar el estado');
-    const conComprobar = alcanzables(wf, 'Webhook Descartar (POST)');
-    for (const n of ['Notion - Leer Estado Descartar', 'Code - Decidir Descarte', 'Notion - Marcar Descartado']) {
-      assert.ok(conComprobar.has(n), `el POST no llega a ${n}`);
-    }
-    // y es el UNICO camino al marcado
-    for (const [origen, ramas] of Object.entries(wf.connections)) {
-      if (Object.values(ramas).flat(2).some((d) => d?.node === 'Notion - Marcar Descartado')) {
-        assert.equal(origen, 'Code - Solo si Continuar Descartar', `${origen} llega a Marcar Descartado`);
-      }
-    }
-  });
-
-  test(`${f}: el POST responde antes de marcar, y "Leer Estado Descartar" solo lee`, () => {
-    const sinRespuesta = alcanzables(wf, 'Webhook Descartar (POST)', ['Respond to Webhook Descartar (POST)']);
-    assert.ok(!sinRespuesta.has('Notion - Marcar Descartado'), 'se marca sin haber respondido');
-    const leer = nodo('Notion - Leer Estado Descartar');
-    assert.ok(!leer.parameters.method || leer.parameters.method === 'GET');
-    assert.ok(/api\.notion\.com\/v1\/pages\//.test(leer.parameters.url));
-    assert.ok(!leer.parameters.sendBody);
-    assert.deepEqual(leer.credentials, nodo('Notion - Marcar Descartado').credentials);
-  });
-
-  test(`${f}: Marcar Descartado usa el id del POST (no la query) y escribe "Descartado"`, () => {
-    const p = nodo('Notion - Marcar Descartado').parameters;
-    assert.ok(p.url.includes('{{ $json.id }}') && !p.url.includes('query'));
-    assert.match(p.jsonBody, /Descartado/);
-    assert.equal(p.method, 'PATCH');
-  });
-
   test(`${f}: las respuestas de Descartar son HTML utf-8`, () => {
     for (const n of ['Respond to Webhook Descartar', 'Respond to Webhook Descartar (POST)']) {
       const cab = nodo(n).parameters.options?.responseHeaders?.entries ?? [];
@@ -184,12 +153,14 @@ for (const f of workflows) {
     }
   });
 
+  // Los IGVSEBCp1sFMXYYB-* son instantaneas historicas del 1-nov: el codigo de hoy es el de workflow.json.
+  if (f !== 'workflow.json') continue;
+
   test(`${f}: el codigo inline de Descartar coincide con nodes/*.js`, () => {
     for (const [n, fichero] of [
       ['Code - Pagina Confirmar Descartar', 'code-pagina-confirmar-descartar.js'],
       ['Code - Extraer ID Descartar', 'code-extraer-id.js'],
       ['Code - Decidir Descarte', 'code-decidir-descarte.js'],
-      ['Code - Solo si Continuar Descartar', 'code-solo-si-continuar.js'],
     ]) {
       const real = nodo(n).parameters.jsCode;
       assert.ok(real === codigo(fichero) || real === `@@FILE:nodes/${fichero}`, `${n} no coincide con ${fichero}`);

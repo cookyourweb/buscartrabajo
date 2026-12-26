@@ -159,17 +159,10 @@ test('la pagina y el POST aplican la misma regla (misma decision para cada caso)
 // --- Correo de notificacion ---------------------------------------------------------------
 
 function correo({ email = EMAIL, linkOferta = 'https://empresa.example/jobs/1' } = {}) {
-  const props = {
-    Empresa: { title: [{ plain_text: 'ACME' }] },
-    Puesto: { rich_text: [{ text: { content: 'Lead AI' } }] },
-    'Email empresa': { email },
-    'Link oferta': { url: linkOferta },
-    'Email Enviado': { email: 'yo@example.com' },
-  };
   const nodos = {
-    'Notion - Obtener Datos Oferta': { id: ID, properties: props },
+    'Code - Datos Oferta': { id: ID, oferta: { empresa: 'ACME', puesto: 'Lead AI', emailEmpresa: email, enlace: linkOferta } },
     'Groq - Generar Carta': { carta: 'Hola.' },
-    'CV Server - Generar CV': { link: 'https://drive.google.com/file/d/abc/view' },
+    'CV Server - Generar CV': { link: 'https://drive.google.com/file/d/abc/view', email: 'yo@example.com' },
   };
   const r = ejecutar('code-preparar-email-carta-cv.js', { nodos })[0].json;
   return { ...r, subject: JSON.parse(r.brevoBody).subject };

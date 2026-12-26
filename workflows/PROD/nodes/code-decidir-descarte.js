@@ -1,12 +1,14 @@
-// Idempotencia del POST de Descartar. Entrada: la pagina de Notion ("Notion - Leer Estado Descartar").
-// Solo el estado "Pendiente" continua (se descarta). "Descartado" ya esta hecho. Cualquier otro
-// estado (Aprobado, En proceso, Enviado..., Entrevista...) NO se pisa: se avisa y se para.
-// Sin estado reconocible => stop: ante la duda no se toca nada.
+// Draws the page for the answer of cv-server to `descartar` (POST of the Descartar button).
+// cv-server decides (D14): 200 = discarded now, 409 `estado` = normal page, anything else = `error`.
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const id = $('Code - Extraer ID Descartar').first().json.id;
-const estado = $input.first().json?.properties?.Estado?.select?.name ?? null;
-const continuar = estado === 'Pendiente';
-const mensaje = continuar
+const r = $input.first().json || {};
+const cuerpo = r.body || {};
+const descartada = r.statusCode === 200 && cuerpo.cambiado === true;
+const rechazada = r.statusCode === 409 && cuerpo.motivo === 'estado';
+const estado = rechazada ? cuerpo.estado_actual || null : null;
+const decision = descartada ? 'continue' : rechazada ? 'stop' : 'error';
+const mensaje = descartada
   ? '✅ Oferta descartada correctamente'
   : estado === 'Descartado'
     ? 'Esta oferta ya estaba descartada. No se ha hecho nada.'
@@ -15,4 +17,4 @@ const mensaje = continuar
       : 'Estado no reconocido; no se ha hecho nada.';
 const html = '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Descartar oferta</title></head>'
   + '<body style="font-family:sans-serif;max-width:480px;margin:48px auto;padding:0 16px"><p>' + mensaje + '</p></body></html>';
-return [{ json: { id, decision: continuar ? 'continue' : 'stop', estado, html } }];
+return [{ json: { id, decision, estado, statusCode: r.statusCode ?? null, motivo: cuerpo.motivo ?? null, html } }];
