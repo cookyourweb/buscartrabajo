@@ -21,7 +21,7 @@ for (const inicio of ['Schedule Trigger (9am)', 'Manual Trigger']) {
   test(`${inicio}: health first, then the active users of cv-server`, () => {
     const r = correr(inicio, {}, { http: http(), hasta: ['Despertar CV Server (buscar)'] });
     assert.deepEqual(r.llamadas.map((l) => [l.method, l.url]),
-      [['GET', CV + '/maquina/salud'], ['GET', CV + '/maquina/usuarias/activas']]);
+      [['GET', CV + '/health'], ['GET', CV + '/maquina/salud'], ['GET', CV + '/maquina/usuarias/activas']]);
     assert.deepEqual(r.salida.get('Despertar CV Server (buscar)').map((u) => [u.user_id, u.email]),
       USUARIAS.map((u) => [u.usuario_id, u.email]));
   });
@@ -29,7 +29,7 @@ for (const inicio of ['Schedule Trigger (9am)', 'Manual Trigger']) {
 
 test('a failing health check stops the run, loudly, before anything else', () => {
   const r = correr('Schedule Trigger (9am)', {}, { http: http(503) });
-  assert.equal(r.llamadas.length, 1);
+  assert.deepEqual(r.llamadas.map((l) => l.nodo), ['Despertar CV Server (salud busqueda)', SALUD]);
   assert.match(r.roto, /503/);
 });
 
