@@ -27,17 +27,6 @@ This project is created and maintained by Verónica Serna Pérez
 The code is under [PolyForm Noncommercial 1.0.0](LICENSE): you can use, study and change it for
 noncommercial purposes. Commercial use needs permission.
 
-<!-- DRAFT: needs Verónica's legal review -->
-### Inbound contributions (draft)
-
-By submitting a contribution (code, documentation, design or anything else) you confirm that you
-wrote it or have the right to submit it. You keep the copyright in your contribution. You grant
-Verónica Serna Pérez a perpetual, worldwide, non-exclusive, royalty-free and irrevocable licence
-to use, reproduce, modify, distribute and sublicense it, including under licences other than
-PolyForm Noncommercial 1.0.0 and for commercial purposes. It is also available to everyone else
-under the licence of this repository. It is provided without warranty. If you do not agree, please
-do not open a pull request.
-
 ---
 
 ## 1. What this is
