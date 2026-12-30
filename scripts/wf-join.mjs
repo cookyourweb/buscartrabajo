@@ -22,7 +22,8 @@ let n = 0, faltan = [], rutasMuertas = [], marcadoresHuerfanos = [];
 for (const nodo of wf.nodes) {
   const p = nodo.parameters || {};
   if (typeof p.path === 'string' && p.path.startsWith('@@SECRET:')) {
-    const real = secretos[nodo.name];
+    // El marcador manda: el webhook POST de Aprobar comparte el del GET.
+    const real = secretos[p.path.slice(PREFIJO_SECRETO.length)] ?? secretos[nodo.name];
     if (real) { p.path = real; n++; } else faltan.push(nodo.name);
   }
   // El fichero del nodo entra tal cual, y dentro puede llevar marcadores: los

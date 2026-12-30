@@ -156,6 +156,56 @@ to it.
   designed, not a pass-through of cost.
 - If the CV prompt shrinks enough for a free model to fit and pass the evaluation.
 
+## Amendment 2026-10: owner-paid CV extraction at sign-up
+
+One exception to "each user brings their own key": reading the CV at sign-up and proposing
+the profile fields is paid by the owner, once per user. Asking a newcomer to find, create
+and paste an API key before she has seen anything of the service would lose most of the
+people the invitation was meant for. Everything else stays BYOK.
+
+- **One per user.** Each user gets a single extraction. A second request is refused and the
+  panel shows the manual form. If the whole provider chain fails, the attempt is NOT used:
+  the failed call is recorded, it still counts toward the cap, and she can try again later.
+- **Model.** Claude Sonnet, the same model that writes her production CVs. Cheaper models gave
+  visibly poorer results on 2 Oct 2026. The extraction has its own provider chain: Claude
+  first, Groq on a provider failure only, and never any other provider or the general
+  generation cascade. Both calls are capped at 1,200 output tokens (one constant shared with
+  the cost estimate), time out after 30 seconds and are not retried. One extraction is bounded
+  to 0.05 USD by capping the prompt size and the output tokens.
+- **Dedicated key.** The Claude call uses a key reserved for sign-up extraction
+  (`ANTHROPIC_CLAVE_ALTA`, in its own workspace with its own monthly limit), never the key
+  used for generation. Without it the extraction is unavailable: nothing is reserved, no
+  provider is called and the panel shows the manual form.
+- **Cap with a pessimistic reservation.** The month's spend, in UTC, may not pass 5 EUR. Before
+  any call a row is reserved with the worst case (input at 3 characters per token, the maximum
+  output, primary and fallback both billed, plus a margin), under a database lock so
+  concurrent requests cannot jointly pass the cap. A completed call replaces the estimate with
+  its real cost; a failed or interrupted one keeps the estimate. Rows of deleted accounts are
+  kept without a user, so the cap cannot be reset by deleting an account.
+- **Kill switch.** `EXTRACCION_ACTIVA=false` in the environment is a hard off, and the
+  `ajustes.extraccion_activa` row (flipped with `PUT /ajustes/extraccion`, machine key) turns
+  it on or off without a redeploy. Both fail closed, and the switch is checked before
+  anything else: while it is off, nobody is asked for consent or a CV.
+- **Explicit consent.** The CV goes to an external AI provider only after a stored, versioned
+  consent whose text names every provider the CV may reach (Anthropic and Groq). A new
+  version of the text requires a new consent.
+- **The interview advisor and any later use of a model remain BYOK.** Generating CVs and
+  cover letters no longer is: see the amendment below.
+
+Revisit if the monthly spend regularly approaches the cap, or if the number of sign-ups makes
+the owner-paid step more than a small, bounded cost.
+
+## Amendment 2026-10-11: owner-paid generation quota
+
+Asking non-technical users to create a developer account and paste a key proved to be the
+main obstacle, so generating CVs and cover letters for invited users is also paid by the
+owner, within hard limits: 8 applications per user per month (a CV counts 0.7, a letter 0.3),
+a global cap of 20 EUR per month for generation, a reservation made before any model call and
+an email alarm at 70 % of the cap. When the quota runs out the panel says when it renews and
+asks whether she would want paid packs or access through her academy. Paid packs, sold through
+a merchant of record, only come if real demand shows up. The details, numbers and triggers are
+in `cv-server/docs/ADR-010-owner-paid-generation-quota.md`.
+
 ---
 
 **Sources, consulted on 2 Oct 2026:** platform.claude.com/docs/en/about-claude/pricing ·
