@@ -12,6 +12,23 @@ someone who is not you.
 
 ---
 
+## Proposing a collaboration
+
+This project is created and maintained by Verónica Serna Pérez
+([cookyourwebai.es](https://cookyourwebai.es)). Ideas and help are welcome, in English or Spanish.
+
+1. **Open an issue first** and describe the idea: the problem, what you would change and why.
+   Wait for a reply before writing code.
+2. **Keep pull requests small**, one change each, against `develop`.
+3. **Tests first:** the failing test travels with the code that makes it pass.
+4. **Conventional commits** (`fix:`, `feat:`, `docs:`...), explaining why.
+5. **Never include** secrets, tokens, webhook paths or anyone's personal data.
+
+The code is under [PolyForm Noncommercial 1.0.0](LICENSE): you can use, study and change it for
+noncommercial purposes. Commercial use needs permission.
+
+---
+
 ## 1. What this is
 
 A system that gathers job offers and takes them all the way to a sent CV. Three
