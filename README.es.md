@@ -10,7 +10,12 @@ Sistema multiusuario que busca ofertas de empleo reales cada mañana, las filtra
 el perfil de cada persona y se las manda por correo. Al aprobar una, genera el CV y
 la carta adaptados al puesto y permite enviarlos a la empresa.
 
-En producción desde julio de 2026.
+En producción desde julio de 2026. Creado por [Verónica Serna Pérez](#creadora).
+
+> **Estado: n8n se está sustituyendo por [`cv-server`](https://github.com/cookyourweb/cv-server).**
+> Desde el 30-dic-2026 los datos viven en Postgres, servidos por `cv-server`, y Notion está congelado.
+> n8n todavía ejecuta la búsqueda diaria y los correos. Partes de este README describen aún el diseño
+> anterior. El panel está en [empleo.cookyourwebai.es](https://empleo.cookyourwebai.es) (por invitación).
 
 ## Para quien busca empleo: lo que puedes hacer
 
@@ -46,7 +51,7 @@ panel es la cara visible.
 |---|---|---|
 | `buscartrabajo` (este) | Workflows de n8n, scripts, ADR y runbooks | n8n en Render |
 | [`cv-server`](https://github.com/cookyourweb/cv-server) | Servicio Python (Flask) que genera CV y carta con guardrails de veracidad | Render, plan gratuito |
-| `panel-empleo` | Panel en Angular para ver y gestionar las ofertas. El acceso es por invitación, con cuenta de Google; la demo pública no muestra datos reales | En desarrollo |
+| `panel-empleo` | Panel en Angular para ver y gestionar las ofertas. El acceso es por invitación, con cuenta de Google; cada persona ve solo sus ofertas | En marcha, por invitación |
 
 ```
   PANEL (Angular)                 acceso por invitación, cuenta de Google
@@ -82,8 +87,8 @@ panel es la cara visible.
 |---|---|---|
 | Orquestación | n8n en Render | Workflow de búsqueda, aprobación y envío |
 | Generación y validación | `cv-server`: Python, Flask (migrándose a FastAPI) | Plan gratuito de Render: duerme a los ~15 min y el arranque en frío tarda ~50 s. Página de invitación, API de usuarios y generación de CV y carta |
-| Panel | Angular, entrada con Google | En desarrollo |
-| Datos | Notion: CRM de usuarios y ofertas | Postgres en Neon, previsto |
+| Panel | Angular, entrada con Google | En marcha, por invitación |
+| Datos | Postgres en Neon, servido por `cv-server` | Notion está congelado, solo lectura |
 | Ficheros y correo | Google Drive (CVs adaptados), Brevo (envío de correos) | |
 | Modelos de lenguaje | CV y carta con `claude-sonnet-4-6` en producción (lo fija el entorno; `/health` lo muestra). Si Claude falla: Groq `openai/gpt-oss-120b`, después Gemini y después Claude Haiku 4.5 | Groq también formatea las ofertas en n8n |
 
@@ -301,6 +306,13 @@ Si responden 200, el problema está en el flujo interno: revisa Executions en n8
 El estado de este repositorio lo cuenta `git log`, no una línea escrita a mano al
 final del README. El workflow que corre en producción está en [`workflows/PROD/`](workflows/PROD/README.md),
 partido en piezas que git puede diffear.
+
+## Creadora
+
+Creado y mantenido por **Verónica Serna Pérez**:
+[cookyourwebai.es](https://cookyourwebai.es) ·
+[LinkedIn](https://www.linkedin.com/in/veronica4web).
+Para colaborar, abre antes una issue: mira [CONTRIBUTING](CONTRIBUTING.md#proposing-a-collaboration) (en inglés).
 
 ## Licencia
 
